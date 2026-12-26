@@ -135,7 +135,9 @@ function layout() {
     // The next thing already shows past the case, so step back for it too, but not all the way.
     const z = next ? Math.min(own, Math.max(fits(next, by), own * 0.62)) : own;
     const middle = (caseX - W * (phone ? 0.42 : 0.44)) / (S * z);
-    const P = clamp(Math.max(t.x + t.w / 2 + middle, t.x + t.w + 40), stops.at(-1).P + 60, TAPE_END);
+    // hold: mm of extra tape before it rests, so it stays longer. Never so far that it leaves the screen.
+    const rest = Math.max(t.x + t.w / 2 + middle, t.x + t.w + 40);
+    const P = clamp(t.hold ? Math.max(rest, Math.min(rest + t.hold, t.x + (caseX - edge) / (S * z))) : rest, stops.at(-1).P + 60, TAPE_END);
     t.stop = { P, z, by, it: t };
     stops.push(t.stop);
   });

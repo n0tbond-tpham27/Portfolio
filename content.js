@@ -4,41 +4,41 @@
 const INTRO = "I'm a high-school senior in Ho Chi Minh City, going into mechanical engineering. This is what I've been building, at true size, roughly smallest to largest.";
 
 // x = where the object's left edge lies on the tape, in mm. w = its width in mm.
-// page = which project page it opens. size and line are what the caption says.
+// hold = mm of tape it rests for longer (optional). page = which project page it opens. size and line are what the caption says.
 const THINGS = [
-  { id: "code", x: 330, w: 89, page: "code", name: "Code",
-    size: "70 mm from strip to strip", line: "Over 2 m, my robot's code was off by this much. That was after the first fix." },
-  { id: "pollen", x: 468, w: 71, page: "chilicola", name: "Pollen",
+  { id: "code", x: 330, w: 190, hold: 120, page: "code", name: "Code",
+    size: "70 mm from brace to brace", line: "Over 2 m, my robot's code was off by the gap between them. That was after the first fix." },
+  { id: "pollen", x: 780, w: 71, page: "chilicola", name: "Pollen",
     size: "71 mm (2.8 in) across", line: "The game ball our FTC robot shoots." },
-  { id: "fuel", x: 645, w: 150, page: "frc", name: "Fuel",
+  { id: "fuel", x: 905, w: 150, page: "frc", name: "Fuel",
     size: "150 mm (5.91 in) across", line: "The game ball our 2026 FRC robot shoots. A render from FIRST's CAD." },
-  { id: "photos", x: 860, w: 239, page: "photos", name: "Photographs",
+  { id: "photos", x: 1120, w: 239, page: "photos", name: "Photographs",
     size: "Prints, 152 x 102 mm", line: "Two of mine. More on Instagram, @4p3rture." },
-  { id: "links", x: 1152, w: 193, page: "arm", name: "Broken links",
+  { id: "links", x: 1412, w: 193, page: "arm", name: "Broken links",
     size: "About 160 mm long", line: "Two arm links, cracked at the servo mount." },
-  { id: "keyboard", x: 1422, w: 326, page: "keyboard", name: "Split keyboard",
+  { id: "keyboard", x: 1682, w: 326, page: "keyboard", name: "Split keyboard",
     size: "Two halves, about 133 x 90 mm each", line: "Wireless Corne. A render from the open files. Mine isn't photographed yet." },
-  { id: "thinkpad", x: 1852, w: 336.6, page: "thinkpad", name: "ThinkPads",
+  { id: "thinkpad", x: 2112, w: 336.6, page: "thinkpad", name: "ThinkPads",
     size: "Outline: the T480, 336.6 x 232.5 mm", line: "Three old ones, rebuilt. This X230 isn't mine, but mine has that keyboard too." },
-  { id: "arm", x: 2352, w: 429, page: "arm", name: "Robot arm",
+  { id: "arm", x: 2612, w: 429, page: "arm", name: "Robot arm",
     size: "About 430 mm across, as posed", line: "An SO-101 with one added joint. This render is the standard SO-101." },
-  { id: "vest", x: 2932, w: 450, page: "vest", name: "Haptic navigation vest",
+  { id: "vest", x: 3192, w: 450, page: "vest", name: "Haptic navigation vest",
     size: "Outline: about 450 x 500 mm, not measured yet", line: "Vibration motors that warn about obstacles. This vest isn't mine. Mine isn't photographed yet." },
-  { id: "chilicola", x: 3552, w: 457, page: "chilicola", name: "Chilicola v2",
+  { id: "chilicola", x: 3812, w: 457, page: "chilicola", name: "Chilicola v2",
     size: "Taped square, 457 mm (18 in) a side", line: "The whole robot, in the 18 in square it has to fit." },
-  { id: "frc", x: 4092, w: 1180, page: "frc", name: "FRC 10951 robot",
+  { id: "frc", x: 4352, w: 1180, page: "frc", name: "FRC 10951 robot",
     size: "Bumpers about 855 mm a side", line: "Our 2026 robot, built for REBUILT." },
-  { id: "concept", x: 5412, w: 902, page: "concept", name: "Concept robot",
+  { id: "concept", x: 5672, w: 902, page: "concept", name: "Concept robot",
     size: "902 x 1,031 mm, 551 mm tall", line: "The one we didn't build. It never got past CAD." }
 ];
-const TAPE_END = 6450;
+const TAPE_END = 6710;
 
 // Project pages, in the order they lie along the tape. "Next" follows this order.
 // photos: rows of [picture, caption]; the first row is the opening picture.
 // patch: shown instead of a photo, a piece of the floor with the object or its outline on it.
 // centre: puts it in the middle of that piece of floor.
 const PAGES = {
-  code: { title: "Code", size: "70 mm from strip to strip", text: [], photos: [] },   // pages/code.js has it all
+  code: { title: "Code", size: "70 mm from brace to brace", text: [], photos: [] },   // pages/code.js has it all
   photos: {
     title: "Photographs", size: "Prints, 152 x 102 mm",
     text: ["I shoot on a Canon EOS 6D Mark II.", "I also do camera modification."],
@@ -107,7 +107,7 @@ const PAGES = {
 
 // The plain list at #projects. href is left out for things with no page yet.
 const LIST = [
-  ["Code", "70 mm from strip to strip", "A kitbot that works out where it is, and Scrimyard, a driving sim for FTC.", "code"],
+  ["Code", "70 mm from brace to brace", "A kitbot that works out where it is, and Scrimyard, a driving sim for FTC.", "code"],
   ["Photographs", "152 x 102 mm prints", "A camera obscura you can adjust, and eleven of my pictures.", "photos"],
   ["Split keyboard", "Two halves, about 133 x 90 mm", "Corne v4, Choc switches, wireless, ZMK.", "keyboard"],
   ["ThinkPads", "336.6 x 232.5 mm (T480)", "X230, T480 and T420, repaired. Linux on all three.", "thinkpad"],
@@ -126,7 +126,7 @@ const ABOUT = ["I'm Bond Pham, a senior at Saigon South International School in 
 // The things in the menu, smallest first. Pictures are img/ui/m-<id>.webp (work/look/assets.py makes them).
 // mm = true width. x, y, tw, th = where the thing itself sits in its picture, in px, without the shadow.
 const MENU = [
-  { id: "code", words: "A kitbot and a driving sim", mm: 89, w: 1600, h: 900, x: 0, y: 0, tw: 1600, th: 900 },
+  { id: "code", words: "A kitbot and a driving sim", mm: 190, w: 1600, h: 900, x: 0, y: 0, tw: 1600, th: 900 },
   { id: "photos", words: "Eleven of my pictures", mm: 237.2, w: 472, h: 235, x: 3.6, y: 1.8, tw: 460.0, th: 218.8 },
   { id: "robokids", words: "I coach VEX IQ", mm: 273.6, w: 471, h: 215, x: 1.8, y: 1.8, tw: 460.0, th: 204.2 },
   { id: "keyboard", words: "Corne, 42 keys, wireless", mm: 352.8, w: 484, h: 130, x: 2.4, y: 0.0, tw: 460.0, th: 114.9 },
@@ -148,7 +148,7 @@ const SPRITES = {
   fuel: {"src": "img/fuel.webp", "w": 992, "h": 801, "ppm": 3.2, "left": 128, "ground": 642, "alt": "Plain yellow foam ball with a mould line, 150 mm across. Render from the Fuel in FIRST's field CAD."},
   pollen: {"src": "img/pollen.webp", "w": 509, "h": 413, "ppm": 3.2, "left": 83, "ground": 316, "alt": "Hollow yellow plastic ball with round holes, 71 mm across. Render from the team's model of the BIOBUZZ Pollen."},
   concept: {"src": "img/concept.webp", "w": 1341, "h": 1384, "ppm": 1.3, "left": 52, "ground": 1340, "alt": "Concept robot of FRC Team 10951 from above: red bumpers, black truss side plates, a drum shooter. Render from the CAD."},
-  code: {"src": "img/outline-code.webp", "w": 516, "h": 512, "ppm": 3.2, "left": 115.2, "ground": 426, "alt": "Two short strips of white tape stuck to the carpet, 70 mm apart."},
+  code: {"src": "img/outline-code.webp", "w": 838, "h": 530, "ppm": 3.2, "left": 115.2, "ground": 444, "alt": "A pair of curly braces in white masking tape on the carpet, 70 mm apart."},
   photos: {"src": "img/photos.webp", "w": 823, "h": 413, "ppm": 3.2, "left": 14, "ground": 370, "alt": "Two printed photographs: a basalt rock coast, and two dogs running on grass, one carrying a throwing toy."},
   links: {"src": "img/links.webp", "w": 747, "h": 481, "ppm": 3.2, "left": 41, "ground": 409, "alt": "Two black 3D printed arm links, both cracked at the servo mount."},
   keyboard: {"src": "img/outline-keyboard.webp", "w": 1274, "h": 378, "ppm": 3.2, "left": 115.2, "ground": 291, "alt": "White tape on the carpet marking the two halves of a split keyboard", "on": {"src": "img/keyboard.webp", "w": 1175, "h": 324, "alt": "Wireless Corne split keyboard, both halves, with low black keycaps and a small display on each half. Render from the open Corne files, not a photograph of Bond's.", "css": "left:6.672%;top:11.111%;width:92.229%;height:85.714%"}},

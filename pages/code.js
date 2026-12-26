@@ -77,7 +77,7 @@ const html = () => `
     <div><h3 id="cd-push">2.84 m,<br>or 3.50 m</h3></div>
     <div class="say">
       <p>The robot is a kitbot from my Advanced Robotics class. I worked on it with a partner, on top of the teacher's code, which could already drive, pick up balls and shoot them. We added the part that keeps track of where it is.</p>
-      <p>On 23 September the robot was pushed along a tape measure. The tape said 2.84 m. The code said 3.50 m. On 19 October, after the fix, it was moved exactly 2.00 m and the code said 1.93 m. Those last 70 mm are taped to the floor beside the Pollen.</p>
+      <p>On 23 September the robot was pushed along a tape measure. The tape said 2.84 m. The code said 3.50 m. On 19 October, after the fix, it was moved exactly 2.00 m and the code said 1.93 m. Those last 70 mm are the gap between the taped braces on the floor.</p>
       <p>An encoder counts turns of the wheel, and the code multiplies them by a distance. After a test, the new number is the old one x real / reported.</p>
       ${java(`double kEncoderDistanceCalibration = {k|1.15};
 double kDistancePerRotationMeters =
