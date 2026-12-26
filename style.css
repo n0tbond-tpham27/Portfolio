@@ -199,7 +199,7 @@ img { display: block; max-width: none; }
 
 #menu {
   position: fixed; inset: 0; z-index: 30; overflow: hidden; overflow: clip; color: #fff; font-weight: 500;
-  --size: min(5.7vw, (100dvh - var(--bar) - 104px) / 8.72);
+  --size: min(5.7vw, (100dvh - var(--bar) - 104px) / (1.09 * var(--n, 9)));
   background: linear-gradient(90deg, rgb(var(--shade) / .66), rgb(var(--shade) / .58) 42%, rgb(var(--shade) / .3));
   opacity: 0; transition: opacity .2s;
 }
@@ -306,7 +306,7 @@ img { display: block; max-width: none; }
 @media (max-width: 760px) { #page .shots { flex-direction: column; gap: 30px; } }
 @media (max-height: 560px) and (min-width: 761px) {
   .caption, .caption.intro { max-width: 27em; }
-  #menu :is(.index, .shots) { bottom: 48px; } #menu :is(.foot, .words) { height: 48px; } #menu { --size: calc((100dvh - var(--bar) - 60px) / 8.72); }
+  #menu :is(.index, .shots) { bottom: 48px; } #menu :is(.foot, .words) { height: 48px; } #menu { --size: calc((100dvh - var(--bar) - 60px) / (1.09 * var(--n, 9))); }
 }
 
 /* Asked for less transparency: the floor behind type becomes a plain dark ground. */

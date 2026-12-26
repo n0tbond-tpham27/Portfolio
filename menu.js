@@ -1,5 +1,6 @@
 // The pictures in the menu and at the end of a page. cut: it has a clear ground; the others are whole photographs.
 const PICS = {
+  code: { src: "img/ui/i-code.webp", w: 1600, h: 900 },
   photos: { src: "img/ui/i-photos.webp", w: 1800, h: 1012 },
   robokids: { src: "img/ui/i-robokids.webp", w: 1600, h: 729, cut: 1 },
   keyboard: { src: "img/ui/i-keyboard.webp", w: 1600, h: 498, cut: 1 },
@@ -30,6 +31,7 @@ const Shell = (() => {
     <p class="words" aria-hidden="true"></p>
     <div class="foot"><a href="#about">About</a><a href="#contact">Contact</a><a href="#projects">Projects<span class="w">, as a list</span></a>
       <a href="${PHOTO_INSTAGRAM.url}" target="_blank" rel="noopener" aria-label="Photographs on Instagram, ${PHOTO_INSTAGRAM.handle}">${PHOTO_INSTAGRAM.handle}</a></div>`;
+  menu.style.setProperty("--n", MENU.length);               // the names are as big as their number allows
   const list = menu.querySelector(".index"), rowsOf = [...list.children], words = menu.querySelector(".words"), shots = menu.querySelector(".shots");
   const links = [...list.querySelectorAll("a"), ...menu.querySelectorAll(".foot a")], stops = [menu.querySelector(".home"), menuBtn, ...links];
   const pics = [...menu.querySelectorAll(".shot")].map((el) => ({ el, win: el.firstChild, img: el.querySelector("img") }));

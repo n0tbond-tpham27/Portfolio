@@ -8,7 +8,9 @@ const INTRO = "I'm a high-school senior in Ho Chi Minh City, going into mechanic
 const THINGS = [
   { id: "pollen", x: 330, w: 71, page: "chilicola", name: "Pollen",
     size: "71 mm (2.8 in) across", line: "The game ball our FTC robot shoots." },
-  { id: "photos", x: 520, w: 239, page: "photos", name: "Photographs",
+  { id: "code", x: 436, w: 89, page: "code", name: "Code",
+    size: "70 mm from strip to strip", line: "Over 2 m, my robot's code was off by this much. That was after the first fix." },
+  { id: "photos", x: 568, w: 239, page: "photos", name: "Photographs",
     size: "Prints, 152 x 102 mm", line: "Two of mine. More on Instagram, @4p3rture." },
   { id: "links", x: 860, w: 193, page: "arm", name: "Broken links",
     size: "About 160 mm long", line: "Two arm links, cracked at the servo mount." },
@@ -32,6 +34,7 @@ const TAPE_END = 5000;
 // patch: shown instead of a photo, a piece of the floor with the object or its outline on it.
 // centre: puts it in the middle of that piece of floor.
 const PAGES = {
+  code: { title: "Code", size: "70 mm from strip to strip", text: [], photos: [] },   // pages/code.js has it all
   photos: {
     title: "Photographs", size: "Prints, 152 x 102 mm",
     text: ["I shoot on a Canon EOS 6D Mark II.", "I also do camera modification."],
@@ -106,6 +109,7 @@ const PAGES = {
 
 // The plain list at #projects. href is left out for things with no page yet.
 const LIST = [
+  ["Code", "70 mm from strip to strip", "A kitbot that works out where it is, and Scrimyard, a driving sim for FTC.", "code"],
   ["Photographs", "152 x 102 mm prints", "A camera obscura you can adjust, and eleven of my pictures.", "photos"],
   ["Split keyboard", "Two halves, about 133 x 90 mm", "Corne v4, Choc switches, wireless, ZMK.", "keyboard"],
   ["ThinkPads", "336.6 x 232.5 mm (T480)", "X230, T480 and T420, repaired. Linux on all three.", "thinkpad"],
@@ -123,6 +127,7 @@ const ABOUT = ["I'm Bond Pham, a senior at Saigon South International School in 
 // The things in the menu, smallest first. Pictures are img/ui/m-<id>.webp (work/look/assets.py makes them).
 // mm = true width. x, y, tw, th = where the thing itself sits in its picture, in px, without the shadow.
 const MENU = [
+  { id: "code", words: "A kitbot and a driving sim", mm: 89, w: 1600, h: 900, x: 0, y: 0, tw: 1600, th: 900 },
   { id: "photos", words: "Eleven of my pictures", mm: 237.2, w: 472, h: 235, x: 3.6, y: 1.8, tw: 460.0, th: 218.8 },
   { id: "robokids", words: "I coach VEX IQ", mm: 273.6, w: 471, h: 215, x: 1.8, y: 1.8, tw: 460.0, th: 204.2 },
   { id: "keyboard", words: "Corne, 42 keys, wireless", mm: 352.8, w: 484, h: 130, x: 2.4, y: 0.0, tw: 460.0, th: 114.9 },
@@ -141,6 +146,7 @@ const INSTAGRAM = { handle: "@n0tbond", url: "https://www.instagram.com/n0tbond/
 /* images:start */
 const SPRITES = {
   pollen: {"src": "img/pollen.webp", "w": 509, "h": 413, "ppm": 3.2, "left": 83, "ground": 316, "alt": "Hollow yellow plastic ball with round holes, 71 mm across. Render from the team's model of the BIOBUZZ Pollen."},
+  code: {"src": "img/outline-code.webp", "w": 516, "h": 512, "ppm": 3.2, "left": 115.2, "ground": 426, "alt": "Two short strips of white tape stuck to the carpet, 70 mm apart."},
   photos: {"src": "img/photos.webp", "w": 823, "h": 413, "ppm": 3.2, "left": 14, "ground": 370, "alt": "Two printed photographs: a basalt rock coast, and two dogs running on grass, one carrying a throwing toy."},
   links: {"src": "img/links.webp", "w": 747, "h": 481, "ppm": 3.2, "left": 41, "ground": 409, "alt": "Two black 3D printed arm links, both cracked at the servo mount."},
   keyboard: {"src": "img/outline-keyboard.webp", "w": 1274, "h": 378, "ppm": 3.2, "left": 115.2, "ground": 291, "alt": "White tape on the carpet marking the two halves of a split keyboard", "on": {"src": "img/keyboard.webp", "w": 1175, "h": 324, "alt": "Wireless Corne split keyboard, both halves, with low black keycaps and a small display on each half. Render from the open Corne files, not a photograph of Bond's.", "css": "left:6.672%;top:11.111%;width:92.229%;height:85.714%"}},
