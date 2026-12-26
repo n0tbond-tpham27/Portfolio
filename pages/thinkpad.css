@@ -1,0 +1,97 @@
+.sub-thinkpad h3 { font-size: clamp(26px, 2.6vw, 48px); line-height: 1.1; letter-spacing: -.01em; }
+.sub-thinkpad figcaption { font-size: 1rem; margin-top: 10px; max-width: 34em; }
+.sub-thinkpad figure img { width: 100%; height: auto; }
+.sub-thinkpad .top { display: grid; grid-template-columns: 5fr 7fr; gap: 4vw; align-items: end; margin: 12px 0 5vh; }
+.sub-thinkpad .two { display: grid; grid-template-columns: 5fr 7fr; gap: 4vw; margin-top: 18vh; }
+
+/* the swap and the assembly */
+.sub-thinkpad .change, .sub-thinkpad .build { margin: 0 calc(var(--edge) * -1); }
+.sub-thinkpad .change { height: 420vh; } .sub-thinkpad .build { height: 760vh; margin-top: 16vh; }
+.sub-thinkpad .build .stick, .sub-thinkpad .change .stick { position: sticky; top: 66px; height: calc(100vh - 66px - 34px); height: calc(100dvh - 66px - 34px); display: grid; grid-template-columns: minmax(270px, 27%) 1fr; }
+.sub-thinkpad .words { padding: 0 2vw 0 var(--edge); }
+.sub-thinkpad .words ol { list-style: none; position: relative; height: 100%; }
+.sub-thinkpad .words li { position: absolute; left: 0; right: 0; top: 0; opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; }
+.sub-thinkpad .words li.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+.sub-thinkpad .words p { margin-top: .7em; font-size: clamp(17px, 1.3vw, 24px); line-height: 1.42; text-wrap: pretty; }
+.sub-thinkpad .words button { padding: 7px 0; margin-right: .75em; text-underline-offset: 5px; text-decoration: underline; text-decoration-thickness: 1px; }
+.sub-thinkpad .words button:hover { text-decoration-thickness: 2px; }
+.sub-thinkpad .words .fw button { text-decoration-color: transparent; color: #2f3133; }
+.sub-thinkpad .words .fw button[aria-pressed="true"] { text-decoration-color: currentColor; color: #000; }
+.sub-thinkpad .table { position: relative; overflow: hidden; background: #8f867c; contain: strict; }
+.sub-thinkpad canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .2s; }
+.sub-thinkpad canvas.in { opacity: 1; }
+.sub-thinkpad .table.live canvas { cursor: pointer; touch-action: pan-y; }
+.sub-thinkpad .lcd { position: absolute; color: #c9ccce; opacity: 0; pointer-events: none; transition: opacity .2s; display: flex; flex-direction: column; justify-content: flex-end; font: 400 clamp(17px, 2vw, 34px)/1.3 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+.sub-thinkpad .lcd.on { opacity: 1; }
+
+.sub-thinkpad .change { margin: 0 calc(var(--gut) - var(--edge)); } .sub-thinkpad .change .words { padding-left: calc(var(--edge) - var(--gut)); }   /* the keyboard slides off under the edge of the sheet, not of the screen */
+.sub-thinkpad .view { position: relative; overflow: hidden; container-type: size; }
+.sub-thinkpad .x230 { position: absolute; left: 50%; top: 50%; aspect-ratio: 1920 / 1450; width: min(100cqw, 100cqh * 1.324); transform: translate(-50%, -50%); }
+.sub-thinkpad .x230 .body { width: 100%; height: 100%; }
+.sub-thinkpad .unit { position: absolute; left: 11.979%; top: 56.552%; width: 76.042%; height: 34.483%; will-change: transform; }
+.sub-thinkpad .unit img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.sub-thinkpad .unit .sh { left: -8.22%; top: -24%; width: 116.44%; height: 148%; will-change: transform, opacity; }
+.sub-thinkpad .chips { grid-template-columns: 5fr 6.67fr; align-items: start; }
+.sub-thinkpad .back5, .sub-thinkpad .chip { margin-top: 3vw; }
+.sub-thinkpad .back5 div { display: flex; gap: 14px; align-items: flex-end; }
+.sub-thinkpad .back5 i { display: block; flex: var(--w) 1 0; max-width: 130px; background-image: url(../img/sub/thinkpad/kb.webp); }
+
+.sub-thinkpad .t480 { display: grid; grid-template-columns: 6fr 6fr; gap: 4vw; margin: 18vh 0 0 calc(var(--edge) * -1); }
+.sub-thinkpad .t480 figcaption { margin-left: var(--edge); }
+.sub-thinkpad .t480 .prose { margin-top: 1em; }
+.sub-thinkpad .jobs { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 2vw; margin-top: 2em; }
+.sub-thinkpad .jobs h4 { font: inherit; font-weight: 600; }
+.sub-thinkpad .jobs ol { list-style: none; margin-top: .3em; }
+.sub-thinkpad .jobs li { line-height: 1.42; }
+
+.sub-thinkpad .boot { list-style: none; margin-top: 1.2em; }
+.sub-thinkpad .boot.wait li { opacity: 0; } .sub-thinkpad .boot.wait li.on { opacity: 1; }
+.sub-thinkpad .boot li { display: grid; grid-template-columns: 8em 1fr; gap: 1em; padding: .35em 0; font-size: clamp(17px, 1.35vw, 25px); }
+.sub-thinkpad .boot b { font: 400 .92em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+
+/* lids: --u is one millimetre */
+.sub-thinkpad .lids { --u: calc((100vw - 2 * var(--edge)) / 1090); height: 260vh; margin-top: 16vh; }
+.sub-thinkpad .lids .stick { position: sticky; top: 74px; min-height: calc(100vh - 124px); }
+.sub-thinkpad .pile { position: relative; height: calc(var(--u) * 296); margin: 2vh calc(var(--edge) * -1) 0; padding: 0; background: #8f867c url(../img/sub/thinkpad/wood.webp) 0 0 / calc(var(--u) * 620) auto; overflow: hidden; }
+.sub-thinkpad .pile img { position: absolute; left: var(--edge); top: 0; width: calc(var(--u) * 400); height: calc(var(--u) * 290); will-change: transform;
+  --x0: calc(var(--u) * -30); --x1: calc(var(--u) * 335); --x2: calc(var(--u) * 690); --y0: 0px; --y1: calc(var(--u) * .25); --y2: calc(var(--u) * 13.25);
+  --e0: calc(var(--u) * 335); --e1: calc(var(--u) * 333.05); --e2: calc(var(--u) * 317.25); --f0: 0px; --f1: calc(var(--u) * .25); --f2: calc(var(--u) * 13.25); }
+.sub-thinkpad table { width: 100%; border-collapse: collapse; margin-top: 2vh; font-size: clamp(16px, 1.25vw, 23px); }
+.sub-thinkpad th { font-weight: 600; text-align: left; } .sub-thinkpad th, .sub-thinkpad td { padding: .3em 1em .3em 0; vertical-align: bottom; }
+.sub-thinkpad .edge { width: calc(var(--u) * 400); padding: 0 !important; } .sub-thinkpad .edge img { width: calc(var(--u) * 400); height: calc(var(--u) * 50); }
+
+.sub-thinkpad .credits { margin: 10vh 0 12vh; font-size: 15px; max-width: 58em; }
+.sub-thinkpad .credits p + p { margin-top: .7em; }
+.sub-thinkpad .credits a { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .sub-thinkpad .top, .sub-thinkpad .two, .sub-thinkpad .t480 { display: block; }
+  .sub-thinkpad .top .prose, .sub-thinkpad .two > * + *, .sub-thinkpad .t480 > div { margin-top: 24px; }
+  .sub-thinkpad .build { height: 640vh; }
+  .sub-thinkpad .view { flex: 1; order: -1; }
+  .sub-thinkpad .x230 { width: 122cqw; }
+  .sub-thinkpad .build .stick, .sub-thinkpad .change .stick { display: flex; flex-direction: column; }
+  .sub-thinkpad .table { flex: 1; order: -1; }
+  .sub-thinkpad .words { flex: none; height: 226px; padding: 14px var(--edge) 0; }
+  .sub-thinkpad .words h3 { font-size: 22px; } .sub-thinkpad .words p { font-size: 16px; margin-top: .4em; line-height: 1.36; }
+  .sub-thinkpad .words .keys { line-height: 1.9; } .sub-thinkpad .words button { padding: 4px 0; }
+  .sub-thinkpad .t480 { margin-right: calc(var(--edge) * -1); } .sub-thinkpad .t480 > div { padding: 0 var(--edge); }
+  .sub-thinkpad .jobs { gap: 14px; grid-template-columns: .8fr 1fr 1.7fr; font-size: 15px; }
+  .sub-thinkpad .boot li { grid-template-columns: 6.6em 1fr; }
+  .sub-thinkpad .lids { --u: calc((100vw - 2 * var(--edge)) / 400); }
+  .sub-thinkpad .pile { height: calc(var(--u) * 560); }
+  .sub-thinkpad .pile img { --x0: 0px; --x1: calc(var(--u) * -20); --x2: calc(var(--u) * 14); --y0: calc(var(--u) * -10); --y1: calc(var(--u) * 130); --y2: calc(var(--u) * 285);
+    --e0: 0px; --e1: calc(var(--u) * -1.95); --e2: calc(var(--u) * -17.75); --f0: calc(var(--u) * 100); --f1: calc(var(--u) * 100.25); --f2: calc(var(--u) * 113.25); }
+  .sub-thinkpad tr { display: grid; grid-template-columns: 3.4em 3em 1fr; padding: .4em 0; } .sub-thinkpad td:nth-child(4) { grid-column: 3; } .sub-thinkpad td, .sub-thinkpad th { padding: 0 !important; }
+  .sub-thinkpad .edge { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sub-thinkpad .build, .sub-thinkpad .change, .sub-thinkpad .lids { height: auto; }
+  .sub-thinkpad .build .stick, .sub-thinkpad .change .stick, .sub-thinkpad .lids .stick { position: static; }
+  .sub-thinkpad .build .stick, .sub-thinkpad .change .stick { height: auto; }
+  .sub-thinkpad .view { height: 80vh; }
+  .sub-thinkpad .table { height: 80vh; position: sticky; top: 48px; }
+  .sub-thinkpad .words li { position: static; opacity: 1; visibility: visible; margin-bottom: 1.2em; }
+  .sub-thinkpad .words, .sub-thinkpad .words ol { height: auto; }
+}

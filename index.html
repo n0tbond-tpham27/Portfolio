@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bond Pham</title>
+<meta name="claude:search" content="Bond Pham's portfolio. You pull a real tape measure across a workshop floor and the things Bond has built lie beside it at true size, from a 71 mm game ball to a full-size competition robot. Each one opens a page with photographs and a short text. There is also a plain list of projects, an about page and a contact page.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Things Bond Pham has built, laid beside a tape measure at true size.">
+<meta name="theme-color" content="#55585b">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@87..100,400..600&family=National+Park:wght@500&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages/photos.css">
+<link rel="stylesheet" href="pages/keyboard.css">
+<link rel="stylesheet" href="pages/thinkpad.css">
+<link rel="stylesheet" href="pages/arm.css">
+<link rel="stylesheet" href="pages/vest.css">
+<link rel="stylesheet" href="pages/chilicola.css">
+<link rel="stylesheet" href="pages/frc.css">
+<link rel="stylesheet" href="pages/robokids.css">
+<script src="content.js" defer></script>
+<script src="pages/kit.js" defer></script>
+<script src="pages/photos.js" defer></script>
+<script src="pages/keyboard.js" defer></script>
+<script src="pages/thinkpad.js" defer></script>
+<script src="pages/arm.js" defer></script>
+<script src="pages/vest.js" defer></script>
+<script src="pages/chilicola.js" defer></script>
+<script src="pages/frc.js" defer></script>
+<script src="pages/robokids.js" defer></script>
+<script src="vendor/gsap.min.js" defer></script>
+<script src="menu.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<!-- The page is tall; #track gives it its height. The stage stays put while you scroll. -->
+<div id="track">
+  <main id="stage" aria-label="Projects along a tape measure">
+
+    <div class="carpet" id="carpetFar"></div>
+    <div class="carpet" id="carpetNear"></div>
+    <div id="light"></div>
+    <div id="world">
+      <div id="slide"></div>
+      <div id="bladeClip"><div id="blade"></div></div>
+      <div id="caseBox"></div>
+    </div>
+
+    <header class="bar">
+      <h1><a href="#floor">Bond Pham</a></h1>
+      <nav aria-label="Main">
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <div id="captions"></div>
+    <p id="readout" aria-hidden="true"></p>
+    <button id="zero" type="button">Zero</button>
+    <button id="all" type="button" aria-pressed="false">See everything</button>
+  </main>
+</div>
+
+<!-- The whole tape in rows, for narrow screens. -->
+<section id="rows" hidden aria-label="Everything on the tape"></section>
+
+<!-- Project pages, the list, About and Contact: white paper on the floor (projects), or type straight on it (the rest). -->
+<div id="under" hidden></div>
+<div id="sheet" hidden>
+  <div id="plate">
+    <article id="page" tabindex="-1"></article>
+  </div>
+  <div id="onward"></div>
+</div>
+<div id="strip" aria-hidden="true" hidden><div class="out"><div class="hold"><div class="run"></div></div></div><div class="reel"></div></div>
+
+<header id="pagebar" hidden>
+  <a class="back" href="#floor" aria-label="Back to the tape"><span>Back</span> <span class="w">to the tape</span></a>
+  <div class="mid">
+    <p id="here"></p>
+    <button id="tocBtn" type="button" aria-expanded="false" aria-controls="toc" aria-label="On this page"><span id="tocNow"></span></button>
+    <nav class="along" aria-label="Along the tape"><a id="prev" rel="prev">Previous</a><a id="next" rel="next">Next</a></nav>
+  </div>
+</header>
+<div id="toc" hidden></div>
+
+<div id="menu" hidden role="dialog" aria-label="Menu"></div>
+<button id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-haspopup="dialog">Menu</button>
+
+<noscript><p>Bond Pham, Ho Chi Minh City. This page needs JavaScript. Instagram: <a href="https://www.instagram.com/n0tbond/">@n0tbond</a></p></noscript>
+</body>
+</html>

@@ -1,0 +1,75 @@
+#page.sub-chilicola { --floor: transparent; }
+.sub-chilicola .all { margin: 0 calc(var(--edge) * -1); font-size: clamp(18px, 1.35vw, 26px); line-height: 1.45; }
+.sub-chilicola section, .sub-chilicola .side { padding-left: var(--edge); padding-right: var(--edge); }
+.sub-chilicola p { text-wrap: pretty; }
+.sub-chilicola h3 { font-size: clamp(30px, 3.6vw, 68px); line-height: 1.05; letter-spacing: -.015em; text-wrap: balance; }
+.sub-chilicola img, .sub-chilicola canvas { width: 100%; height: auto; }
+
+.sub-chilicola .open { position: relative; background: #1b1410; }
+.sub-chilicola .open img { height: calc(100vh - 100px); height: calc(100dvh - 100px); min-height: 420px; object-fit: cover; object-position: 50% 45%; }
+.sub-chilicola .open h2 { position: absolute; left: var(--edge); bottom: 60px; color: #fff; }
+
+.sub-chilicola .first { display: grid; grid-template-columns: 5fr 6fr; gap: 5vw; padding-top: 7vw; padding-bottom: 8vw; }
+.sub-chilicola .big { font-size: clamp(26px, 2.7vw, 52px); line-height: 1.18; font-weight: 500; }
+.sub-chilicola .first div p + p, .sub-chilicola .drive p + p { margin-top: .9em; }
+
+.sub-chilicola .words { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em 5vw; padding-top: 6vw; padding-bottom: 6vw; }
+.sub-chilicola .words h3 { grid-column: 1 / -1; }
+.sub-chilicola .words p { max-width: 33em; }
+.sub-chilicola .dark { background: #0d1c1b; color: #fff; }
+.sub-chilicola .dark.last { padding-top: 4vw; }
+.sub-chilicola .grey { background: var(--floor); }
+.sub-chilicola .grey.two { grid-template-columns: repeat(3, 1fr); gap: 1.6em 4vw; padding-bottom: 8vw; }
+
+.sub-chilicola .hold { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+.sub-chilicola .intake { height: 320vh; background: #0d1c1b; padding: 0; }
+.sub-chilicola .intake canvas { height: 100%; object-fit: cover; object-position: 40% 50%; display: block; }
+
+.sub-chilicola .build { height: 520vh; background: var(--floor); padding: 0; }
+.sub-chilicola .build .hold, .sub-chilicola .aim { display: grid; grid-template-columns: minmax(300px, 4fr) 8fr; align-items: center; }
+.sub-chilicola .build canvas, .sub-chilicola .aim canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sub-chilicola .build canvas { height: calc(100vh - 100px); }
+.sub-chilicola .side p { margin-top: 1.1em; max-width: 24em; }
+.sub-chilicola .now { min-height: 5.2em; }
+.sub-chilicola .now b, .sub-chilicola .now span { display: block; font-weight: 500; }
+.sub-chilicola .now span { font-weight: 400; }
+
+.sub-chilicola .aim { background: var(--floor); padding: 0; min-height: calc(100vh - 80px); }
+.sub-chilicola .aim canvas { height: calc(100vh - 120px); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.sub-chilicola .aim canvas.held { cursor: grabbing; }
+.sub-chilicola .read span { display: grid; grid-template-columns: 7.2em 1fr; }
+.sub-chilicola .read b { font-weight: 500; }
+
+.sub-chilicola .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 0; }
+.sub-chilicola .pair p { grid-column: 1 / -1; padding: 1.6em var(--edge) 0; max-width: 48em; }
+.sub-chilicola .whole { margin-top: 9vw; }
+.sub-chilicola .whole figcaption { padding: 1em var(--edge) 0; max-width: 42em; }
+
+.sub-chilicola .drive { display: grid; grid-template-columns: 8fr 5fr; gap: 4vw; margin-top: 9vw; padding-left: 0; align-items: center; }
+.sub-chilicola .drive h3 { margin-bottom: .6em; }
+.sub-chilicola table { border-collapse: collapse; margin: 1.4em 0; width: 100%; max-width: 24em; }
+.sub-chilicola caption { text-align: left; font-weight: 500; padding-bottom: .3em; }
+.sub-chilicola td { padding: .15em 0; } .sub-chilicola td:last-child { text-align: right; }
+.sub-chilicola .credit { font-size: 1rem; margin: 9vw 0 3vw; padding: 0 var(--edge); max-width: 46em; }
+
+.sub-chilicola .still .intake, .sub-chilicola .still .build { height: auto; }
+.sub-chilicola .still .hold { position: static; }
+
+@media (max-width: 760px) {
+  .sub-chilicola .open img { height: 58vh; height: 58svh; object-position: 42% 50%; }
+  .sub-chilicola .open h2 { bottom: 20px; }
+  .sub-chilicola .first, .sub-chilicola .words, .sub-chilicola .grey.two, .sub-chilicola .drive { display: block; }
+  .sub-chilicola .first { padding: 32px var(--edge) 64px; } .sub-chilicola .first div { margin-top: 1.4em; }
+  .sub-chilicola .words { padding-top: 48px; padding-bottom: 48px; } .sub-chilicola .words > * + * { margin-top: 1em; }
+  .sub-chilicola .intake { height: 260vh; } .sub-chilicola .intake canvas { height: 100%; object-position: 33% 50%; }
+  .sub-chilicola .build { height: 440vh; }
+  .sub-chilicola .build .hold { display: flex; flex-direction: column; justify-content: flex-start; padding-top: 70px; }
+  .sub-chilicola .side { width: 100%; }
+  .sub-chilicola .build canvas { height: auto; margin-top: 4vh; }
+  .sub-chilicola .aim { display: block; padding: 24px 0 0; min-height: 0; }
+  .sub-chilicola .aim canvas { height: auto; }
+  .sub-chilicola .pair { display: block; } .sub-chilicola .pair figure + figure { margin-top: 2px; }
+  .sub-chilicola .whole, .sub-chilicola .drive { margin-top: 64px; }
+  .sub-chilicola .whole img { height: 88vw; object-fit: cover; object-position: 50% 50%; }
+  .sub-chilicola .drive { padding: 0; } .sub-chilicola .drive > div { padding: 28px var(--edge) 0; }
+}
