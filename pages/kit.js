@@ -6,7 +6,7 @@ const SUB = {};
 // Image sequences travel as one animated WebP each (work/pack.py makes them): fewer requests, same pictures.
 // frameBlob("img/sub/frc/r07.webp") finds picture 7 inside img/sub/frc/r.webp and hands it back as a still.
 // Pictures are given out as they arrive, coarse ones first. A frame's duration in the file is its number + 1.
-const PACKS = { "img/sub/chilicola/a/": "img/sub/chilicola/a.webp", "img/sub/chilicola/b/": "img/sub/chilicola/b.webp", "img/sub/chilicola/i/": "img/sub/chilicola/i.webp", "img/sub/arm/walk-": "img/sub/arm/walk.webp",
+const PACKS = { "img/sub/chilicola/i/": "img/sub/chilicola/i.webp", "img/sub/arm/walk-": "img/sub/arm/walk.webp",
   "img/sub/vest/d": "img/sub/vest/d.webp", "img/sub/vest/m": "img/sub/vest/m.webp" };
 const unpacked = new Map();
 const unpack = (file) => {

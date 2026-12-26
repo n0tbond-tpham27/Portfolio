@@ -23,7 +23,7 @@ const THINGS = [
   { id: "vest", x: 2640, w: 450, page: "vest", name: "Haptic navigation vest",
     size: "Outline: about 450 x 500 mm, not measured yet", line: "Vibration motors that warn about obstacles. This vest isn't mine. Mine isn't photographed yet." },
   { id: "chilicola", x: 3260, w: 457, page: "chilicola", name: "Chilicola v2",
-    size: "Taped square, 457 mm (18 in) a side", line: "Its turret, standing in an 18 in square." },
+    size: "Taped square, 457 mm (18 in) a side", line: "The whole robot, in the 18 in square it has to fit." },
   { id: "frc", x: 3800, w: 1180, page: "frc", name: "FRC 10951 robot",
     size: "Bumpers about 855 mm a side", line: "Our 2026 robot, built for REBUILT." },
   { id: "concept", x: 5120, w: 902, page: "concept", name: "Concept robot",
@@ -81,14 +81,7 @@ const PAGES = {
            "A friend tested it blindfolded and it missed a pole. No blind person ever tried it. It is in a drawer."],
     patch: "The outline is about the size of mine. The vest in it is a plain one, not mine. Mine isn't photographed yet.", photos: []
   },
-  chilicola: {
-    title: "Chilicola v2", size: "Taped square, 457 mm (18 in) a side",
-    text: ["The robot of Lambda Robotics, an independent first-year FTC team, #36789. I'm technical lead. It is named after a bee, Chilicola charizard.",
-           "The turret and flywheel shoot Pollen, the 2.8 in ball in the game BIOBUZZ. One servo turns a 112-tooth gear against an 84-tooth ring. The parts are printed in black PETG-CF."],
-    centre: true, patch: "The turret in its taped square. A render from the files the parts were printed from.", photos: [
-      [["chilicola-turret", "The turret up close. Also a render."]]
-    ]
-  },
+  chilicola: { title: "Chilicola v2", size: "406 x 428 mm, 404 mm tall", text: [], photos: [] },   // pages/chilicola.js has it all
   frc: {
     title: "FRC Team 10951", size: "Bumpers about 855 mm a side",
     text: ["We are the Saigon South Dragons, from Saigon South International School: about 64 people in 7 subteams. I was mechanical lead in grade 11 and I'm captain in grade 12.",
@@ -118,7 +111,7 @@ const LIST = [
   ["ThinkPads", "336.6 x 232.5 mm (T480)", "X230, T480 and T420, repaired. Linux on all three.", "thinkpad"],
   ["Robot arm", "About 430 mm across, as posed", "SO-101 with an added joint, for learning ROS and machine learning.", "arm"],
   ["Haptic navigation vest", "About 450 x 500 mm", "A chest-mounted phone and vibration motors. In a drawer.", "vest"],
-  ["Chilicola v2", "457 mm square", "Turret shooter for Lambda Robotics, FTC #36789.", "chilicola"],
+  ["Chilicola v2", "406 x 428 mm", "Turret shooter for Lambda Robotics, FTC #36789.", "chilicola"],
   ["FRC Team 10951", "Bumpers about 855 mm a side", "2026 robot, Saigon South Dragons.", "frc"],
   ["The one we didn't build", "902 x 1,031 mm", "A concept robot for FRC Team 10951. It never got past CAD.", "concept"],
   ["SLS printing", "No object yet", "I'm the only student operator of the school's SLS printer."],
@@ -159,7 +152,7 @@ const SPRITES = {
   thinkpad: {"src": "img/outline-thinkpad.webp", "w": 1308, "h": 700, "ppm": 3.2, "left": 115.2, "ground": 613, "alt": "White tape on the carpet marking the size of a ThinkPad T480", "on": {"src": "img/thinkpad.webp", "w": 1265, "h": 1253, "alt": "An open ThinkPad X230 with the seven-row X220 keyboard. Photograph by Raimond Spekking, edited. It is not Bond's laptop.", "high": 367.8, "css": "left:2.905%;top:-80.714%;width:96.713%;height:179.000%"}},
   arm: {"src": "img/arm.webp", "w": 1868, "h": 981, "ppm": 3.2, "left": 144, "ground": 741, "alt": "White and black 3D-printed robot arm reaching down toward the carpet, with black servos and red, black and white leads. Render from the open SO-101 files, coloured like the real one. It shows the standard SO-101 joint layout, without the added joint."},
   vest: {"src": "img/outline-vest.webp", "w": 1670, "h": 1304, "ppm": 3.2, "left": 115.2, "ground": 1218, "alt": "White tape on the carpet marking a vest, about 450 by 500 mm", "on": {"src": "img/vest.webp", "w": 1400, "h": 1170, "alt": "A plain dark cloth vest with buttons and a chest pocket, laid flat. A photograph from the Clothing dataset. It is not Bond's haptic vest.", "css": "left:9.162%;top:6.288%;width:83.832%;height:89.724%"}},
-  chilicola: {"src": "img/outline-chilicola.webp", "w": 1692, "h": 1208, "ppm": 3.2, "left": 115.2, "ground": 1121, "alt": "White tape square on the carpet, 18 by 18 inches", "on": {"src": "img/chilicola.webp", "w": 1030, "h": 1031, "alt": "Black printed turret hood with honeycomb side plates and two black gears. Render from the Chilicola v2 print files.", "high": 344.6, "css": "left:24.303%;top:1.523%;width:60.875%;height:85.348%"}},
+  chilicola: {"src": "img/outline-chilicola.webp", "w": 1692, "h": 1208, "ppm": 3.2, "left": 115.2, "ground": 1121, "alt": "White tape square on the carpet, 18 by 18 inches", "on": {"src":"img/chilicola.webp","w":1287,"h":1300,"alt":"Chilicola v2 from above: yellow honeycomb ramp, black turret with a yellow collar, two black gears. Render from the CAD.","high":510.9,"css":"left:4.066%;top:-48.063%;width:101.418%;height:143.488%"}},
   frc: {"src": "img/frc.webp", "w": 1500, "h": 1295, "ppm": 1.035, "left": 134, "ground": 1045, "alt": "FRC Team 10951 robot, 2026, with blue bumpers numbered 10951, a clear plastic hopper and an orange signal light."}
 };
 const FLOOR = {
@@ -194,7 +187,6 @@ const PHOTOS = {
   "frc-intake-pit": {"src": "img/p-frc-intake-pit.webp", "w": 1800, "h": 1520, "small": "img/p-frc-intake-pit-s.webp", "smallW": 900, "alt": "Hands working on the robot in the pit: a yellow ball in the clear hopper, a black motor and gear on the side plate, and a lit orange signal light."},
   "frc-shafts-in-hand": {"src": "img/p-frc-shafts-in-hand.webp", "w": 954, "h": 1268, "small": "img/p-frc-shafts-in-hand-s.webp", "smallW": 677, "alt": "A hand holding a bundle of cut aluminium shafts over a clear drilled side plate."},
   "frc-swerve-chassis": {"src": "img/p-frc-swerve-chassis.webp", "w": 1063, "h": 744, "small": "img/p-frc-swerve-chassis-s.webp", "smallW": 900, "alt": "A swerve drive chassis on the floor with its battery, wiring and wheel modules visible."},
-  "chilicola-turret": {"src": "img/p-chilicola-turret.webp", "w": 1800, "h": 1170, "small": "img/p-chilicola-turret-s.webp", "smallW": 900, "alt": "Black printed turret hood with honeycomb side plates behind a large yellow gear and a smaller black gear, on grey carpet. Computer render from the print files."},
   "robokids-geartrain": {"src": "img/p-robokids-geartrain.webp", "w": 565, "h": 730, "small": "img/p-robokids-geartrain-s.webp", "smallW": 565, "alt": "A VEX IQ mechanism with blue gears and three omni wheels, next to its battery and loose parts."},
   "robokids-field": {"src": "img/p-robokids-field.webp", "w": 543, "h": 305, "small": "img/p-robokids-field-s.webp", "smallW": 543, "alt": "A VEX IQ practice field with yellow posts and beams on white tiles."},
   "photography-dogs": {"src": "img/p-photography-dogs.webp", "w": 1350, "h": 1800, "small": "img/p-photography-dogs-s.webp", "smallW": 675, "alt": "Two dogs running on grass, the front one carrying a yellow and blue three-armed flying toy."},

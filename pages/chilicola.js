@@ -1,43 +1,72 @@
 // Chilicola v2, the robot of Lambda Robotics.
-// The whole robot appears in ROBOT below and nowhere else: swap a file or its size here.
-// The turret sequences come from work/chilicola/ (README.txt there says how to render them again).
+// The whole robot appears in ROBOT and LIVE below and nowhere else: swap a file or its size here. work/cad/README.md says how the pictures and models are made.
+// The turret is live 3D from the team's CAD: models/chilicola-turret.json, made by work/cad/turret.py, shown by cad.js.
 {
+  const LIVE = "chilicola";
   const D = "img/sub/chilicola/";
   const ROBOT = {
-    sunset: { file: "sunset", w: 1920, h: 1080, alt: "Render of the whole robot from behind at sunset: black honeycomb side plates, yellow wheels and flywheels, and the turret's square hood on top." },
-    front: { file: "front", w: 1600, h: 1000, alt: "Render of the whole robot from the front: a yellow ramp above a row of grey rollers, black honeycomb chassis, turret on top." },
-    rear: { file: "rear", w: 1600, h: 1000, alt: "Render of the whole robot from behind: the hubs behind a flat black plate, a battery lead, the turret on top." },
-    wheel: { file: "wheel", w: 1600, h: 1000, alt: "Close render of a yellow mecanum wheel behind a black honeycomb side plate." },
-    turret0: { file: "turret0", w: 1600, h: 1000, alt: "Render straight down on the turret, hood pointing forward, with the large and the small gear beside it." },
-    turret60: { file: "turret60", w: 1600, h: 1000, alt: "The same view with the hood turned 60 degrees." }
+    open: { file: "open", w: 1920, h: 1080, alt: "Render of the whole robot in a dark studio: white honeycomb side plates, a yellow honeycomb ramp and red number plates marked 36789, with the turret and its black hood on top." },
+    front: { file: "front", w: 1600, h: 1000, alt: "Render of the whole robot from the front: two white rails and a row of yellow rollers below a yellow honeycomb ramp, the turret on top." },
+    rear: { file: "rear", w: 1600, h: 1000, alt: "Render of the whole robot from behind: a black sponsor plate, the turret with its yellow collar above it, and yellow flywheels between the plates." },
+    wheel: { file: "wheel", w: 1600, h: 1000, alt: "Close render of a yellow mecanum wheel behind a white honeycomb side plate." }
   };
-  // Turret sequences: how many pictures, and what they show.
-  const BUILD = { n: 40, dir: "b/" }, AIM = { n: 49, dir: "a/", step: 1.5 }, INTAKE = { n: 56, dir: "i/" };
-  // When each part leaves the floor (0 to 1), and what it is. Sizes are measured on the print files.
+  const INTAKE = { n: 56, dir: "i/" };
+
+  // The turret. Everything in mm, z up, zero on the axis the turret turns about, all measured on the CAD.
+  const SERVO = [-41.42, -88.88, 0], ENCODER = [60.42, -58.41, 0], FORK = [0, 58, 21.36], PINION = [0, -1, 21.36], HOOD = [0, 36, 46];   // where the turning parts have their axes
+  const MIDDLE = 16, MIN = 8, MAX = 24;                      // how far the hood leans, in degrees
+  // Hood angle -> the rest of its drive. The hood's bearings sit 36 mm from its pivot and the fork's 58 mm from its own; both ride in flat grooves of the collar.
+  const drive = (tilt) => { const d = (MIDDLE - tilt) * Math.PI / 180, lift = 36 * Math.sin(d), fork = Math.asin(lift / 58); return { d, lift, fork, pinion: fork * 92 / 26 }; };
+  // Taking it apart: where each piece goes, and when it moves (0 to 1).
+  const APART = {
+    hood: [0, 0, 205, 0, .3], carrier: [0, 0, 158, .06, .36], fork: [0, 112, 96, .16, .48], collar: [0, 0, 104, .26, .56],
+    servo_mini: [112, 0, 36, .36, .62], bracket_right: [46, 0, 18, .38, .64], pinion: [12, 0, 36, .36, .62], bracket_left: [-46, 0, 18, .38, .64],
+    ring_gear: [0, 0, 46, .46, .72], servo_gear: [-34, -26, 40, .54, .78], encoder_gear: [28, -34, 40, .58, .82], encoder_shaft: [28, -34, -22, .62, .86],
+    bearing_inner: [0, 0, -58, .66, .92], bearing_outer: [0, 0, -58, .66, .92], clamp_outer: [0, 0, -84, .66, .94], clamp_inner: [0, 0, -106, .68, .96], servo_max: [-34, -26, -62, .72, 1], encoder_body: [28, -34, -72, .72, 1], base: [0, 0, 0, 0, 1]
+  };
   const PARTS = [
-    [0, "Bearing outer clamp ring", "114 mm across, 4.3 mm thick"],
-    [.02, "Bearing inner clamp ring", "92 mm across, 2.4 mm thick"],
-    [.13, "Ring gear", "84 teeth, 92 mm across the collar, 28 mm tall"],
-    [.27, "Left side plate", "104 x 107 mm, 10 mm thick at the flange"],
-    [.36, "Right side plate", "The same plate, mirrored"],
-    [.49, "Deflector", "100 x 102 mm"],
-    [.63, "Servo gear", "112 teeth, 114 mm across, 5.7 mm thick"],
-    [.76, "Encoder gear", "84 teeth, 86 mm across, 5.7 mm thick"],
-    [.87, "Retaining cap", "18 mm across, 2 mm thick"]
+    [0, "Hood", "Leans 8 to 24 degrees to set how high the ball goes."],
+    [.1, "Hood carrier", "Holds the hood on two small bearings, 97 mm apart."],
+    [.22, "Shift fork", "Two arms, and at the end a piece of a 92-tooth gear."],
+    [.34, "Lift collar", "Slides 10 mm up and down the tube, and turns with it."],
+    [.46, "Hood servo", "An Axon Mini, with a pinion of 26 teeth."],
+    [.58, "Ring gear", "84 teeth, under a tube 92 mm across."],
+    [.68, "Servo gear and encoder gear", "112 teeth and 84 teeth."],
+    [.8, "Bearing", "Kaydon KA035XP0: 88.9 mm inside, 101.6 mm outside, 6.35 mm thick."],
+    [.9, "Turret servo and encoder", "An Axon Max, and an AndyMark absolute encoder."]
   ];
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (x) => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10); }, mix = (a, b, t) => a + (b - a) * t;
+
+  const rig = (v) => {                                       // -> pose(yaw, tilt, open): every piece where it belongs
+    const { Vector3, Quaternion } = v.T, X = new Vector3(1, 0, 0), Z = new Vector3(0, 0, 1), one = new Quaternion(), q = new Quaternion(), c = new Vector3(), at = (a) => c.set(...a);
+    const list = Object.keys(APART).map((n) => ({ o: v.parts.get(n), go: APART[n], group: v.parts.get(n).userData.group }));
+    return (yaw, tilt, open = 0) => {
+      const y = yaw * Math.PI / 180, k = drive(tilt), lift = 78 * soft(open);
+      for (const { o, go, group } of list) {
+        const p = o.position.set(0, 0, 0), r = o.quaternion.identity();
+        const about = (axis, angle, centre) => { r.setFromAxisAngle(axis, angle); p.copy(at(centre)).sub(c.clone().applyQuaternion(r)); };
+        if (group === "servo") about(Z, -y * 84 / 112, SERVO); else if (group === "encoder") about(Z, -y, ENCODER);
+        else if (group === "fork") about(X, -k.fork, FORK); else if (group === "pinion") about(X, k.pinion, PINION);
+        else if (group === "hood") { about(X, -k.d, HOOD); q.setFromAxisAngle(Z, y); r.premultiply(q); p.applyQuaternion(q); }
+        else if (group === "ring" || group === "collar") { r.setFromAxisAngle(Z, y); if (group === "collar") p.z = k.lift; }
+        if (open) { const u = clamp((open - go[3]) / (go[4] - go[3])), side = soft(u / .7), up = soft((u - (go[1] ? .3 : 0)) / (go[1] ? .7 : 1)); p.x += go[0] * side; p.y += go[1] * side; p.z += go[2] * up + lift; }
+      }
+      v.change();
+    };
+  };
   const pic = (k, sizes = "100vw", eager) => { const p = ROBOT[k]; return `<img src="${D + p.file}-s.webp" srcset="${D + p.file}-s.webp 900w, ${D + p.file}.webp ${p.w}w" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${p.alt}"${eager ? "" : ' loading="lazy"'} decoding="async">`; };
   const urls = (s) => Array.from({ length: s.n }, (_, i) => D + s.dir + String(i).padStart(2, "0") + ".webp");
 
   SUB.chilicola = {
     html: () => `
 <article class="all">
-  <figure class="open">${pic("sunset", "100vw", true)}<h2>Chilicola v2</h2></figure>
+  <figure class="open">${pic("open", "100vw", true)}<h2>Chilicola v2</h2></figure>
 
   <section class="first">
     <p class="big">The robot of Lambda Robotics, an independent first-year FTC team, #36789. I'm the technical lead.</p>
     <div>
-      <p>We are building it now. Every picture on this page is a render of the CAD, not a photograph.</p>
-      <p>It has to start each match inside an 18 inch cube (457 mm). The parts list from 9 December has 92 printed pieces, 70 cut or turned from aluminium, 17 belts, 8 motors and 3 servos.</p>
+      <p>We are building it now. Every picture on this page comes from the CAD, not from a camera. The models you can turn are the CAD itself.</p>
+      <p>It has to start each match inside an 18 inch cube (457 mm). In the CAD it is 406 x 428 mm and 404 mm tall, with eight motors and four servos.</p>
       <p>The name comes from a real bee in Chile, <i>Chilicola charizard</i>, which is 4 to 7 mm long and nests in hollow plant stems. The biologist who described it in 2016 took the name from the Pokémon, partly because both have a long snout.</p>
     </div>
   </section>
@@ -51,46 +80,46 @@
     <div class="hold"><canvas width="1280" height="720" role="img" aria-label="Render: a yellow ball with holes rolls up to the front of the robot and is pulled in under the rollers."></canvas></div>
   </section>
   <section class="words dark last">
-    <p>The motor for this is rated 1,620 rpm. One belt goes from its 50-tooth pulley to a 28-tooth one on the roller behind. A second goes from there, 34 to 44 teeth, to the front roller, which ends up at about 2,235 rpm. On a 48 mm wheel that is 5.6 m/s at the rim, unloaded and on paper.</p>
+    <p>This clip is an older render. The robot has changed since then, most of all the turret, but the intake wheels are still in this order.</p>
   </section>
 
-  <section class="build" aria-label="The turret goes together as you scroll">
+  <section class="build" aria-label="The turret comes apart as you scroll">
     <div class="hold">
       <div class="side">
-        <h3>The turret, off the print bed</h3>
-        <p>Nine printed parts, each lying on the face it was printed on.</p>
+        <h3>The turret, in pieces</h3>
+        <p>Scroll and it comes apart, then goes back together. Drag it to look around.</p>
         <p class="now"><b></b><span></span></p>
       </div>
-      <canvas width="1200" height="1040" role="img" aria-label="Render from the print files: nine black printed parts lie on the floor, then rise one by one and close up into the turret."></canvas>
+      <canvas tabindex="0" role="img" aria-label="Live CAD model of the turret: a black honeycomb base plate with two gears, a yellow collar and a black hood. It comes apart into its pieces and goes back together. Drag or use the arrow keys to look around it."></canvas>
     </div>
   </section>
   <section class="words grey">
-    <p>The base plate, the bearing between the clamp rings and the servo are left out so you can see the rest. The two round pegs are stand-ins for the shafts.</p>
-    <p>The parts are black PETG-CF, a PETG with chopped carbon fibre in it. The parts list asks for plain PETG or nylon in the gears, printed solid at the teeth.</p>
+    <p>The black parts are printed in PETG-CF, a PETG with chopped carbon fibre in it. The yellow ones are printed too. The three that move the hood are yellow: pinion, fork and collar.</p>
+    <p>The ball comes up through the hole in the middle, so nothing can sit on the axis. That is why the turret rides on a wide, thin bearing, 3.5 inches inside and 4 outside.</p>
   </section>
 
-  <section class="aim">
-    <div class="side">
-      <h3>Aim it</h3>
-      <p>Drag sideways. The large gear is on the servo and has 112 teeth. The ring under the hood has 84.</p>
-      <p class="read"><span>Servo <b data-s></b></span><span>Hood <b data-h></b></span><span>Teeth passed <b data-t></b></span></p>
+  <section class="aim" aria-label="The turret turns and the hood tilts as you scroll">
+    <div class="hold">
+      <div class="side">
+        <h3>Turn and tilt</h3>
+        <p>The servo that tilts the hood never turns with the turret. It lifts a fork, the fork lifts the yellow collar, and the collar tips the hood.</p>
+        <p>Two small bearings on the fork run in a groove round the collar, and the collar just spins past them. No wire has to twist, so the turret can turn forever.</p>
+        <label><span>Turret <b data-y></b></span><input type="range" min="-180" max="180" step="1" value="0" data-yaw></label>
+        <label><span>Hood <b data-h></b></span><input type="range" min="8" max="24" step="0.1" value="16" data-tilt></label>
+        <p class="read"><span>Turret servo <b data-s></b></span><span>Hood servo <b data-p></b></span><span>Collar <b data-c></b></span></p>
+      </div>
+      <canvas tabindex="0" role="img" aria-label="Live CAD model of the assembled turret. Scrolling turns it once round while the hood tilts. Drag the large gear to turn the turret, drag anywhere else or use the arrow keys to look around it."></canvas>
     </div>
-    <canvas width="1200" height="1040" tabindex="0" role="slider" aria-label="Turret angle" aria-valuemin="-36" aria-valuemax="36" aria-valuenow="0" aria-valuetext="0 degrees"></canvas>
   </section>
   <section class="words grey two">
-    <p>The same number of teeth has to pass the meeting point on both gears. 112 / 84 is 4/3, so the hood turns a third further than the servo, and faster by the same amount. It pays in torque: the hood gets three quarters of what the servo gives, before friction.</p>
-    <p>The teeth are module 1, so the pitch circles are 112 mm and 84 mm across and the two centres sit half the sum apart, 98 mm. The gear on the right has 84 teeth as well. It carries the angle sensor, so the sensor turns one for one with the hood.</p>
-    <p>The white dabs are only in the render. They start next to each other. Drag, and watch the one on the ring get ahead.</p>
+    <p>The large gear is on the turret servo, an Axon Max. It has 112 teeth and the ring under the turret has 84, so the turret turns a third further than the servo. It gets three quarters of the servo's torque, before friction.</p>
+    <p>The teeth are module 1, so the pitch circles are 112 mm and 84 mm across and the two centres sit half the sum apart, 98 mm. The gear on the right has 84 teeth as well. It turns the encoder, one for one with the turret.</p>
+    <p>The hood servo turns 35 degrees to move the hood through its 16. Its pinion has 26 teeth and drives a piece of a 92-tooth gear on the fork. The collar travels 10 mm from one end to the other.</p>
   </section>
 
-  <section class="pair">
-    <figure>${pic("turret0", "(max-width: 760px) 100vw, 50vw")}</figure>
-    <figure>${pic("turret60", "(max-width: 760px) 100vw, 50vw")}</figure>
-    <p>The same turret in the whole robot, from straight above: hood forward, then turned 60 degrees. The ball comes up through the hole in the middle, so nothing can sit on the axis. That is why it rides on a wide, thin bearing, 3.5 inches inside and 4 outside.</p>
-  </section>
-
-  <figure class="whole">${pic("front")}<figcaption>The whole robot, front.</figcaption></figure>
-
+${LIVE ? `
+  <figure class="whole live"><canvas tabindex="0" role="img" aria-label="Live model of the whole robot. Drag or use the arrow keys to look around it."></canvas><figcaption>The whole robot, from the CAD. Drag to turn it.</figcaption></figure>` : `
+  <figure class="whole">${pic("front")}<figcaption>The whole robot, front.</figcaption></figure>`}
   <section class="drive">
     <figure>${pic("wheel", "(max-width: 760px) 100vw, 62vw")}</figure>
     <div>
@@ -107,9 +136,9 @@
     </div>
   </section>
 
-  <figure class="whole">${pic("rear")}<figcaption>And from behind. The yellow wheels under the turret are the two flywheels. Each is belted 24 to 48 teeth, so it turns at half its motor's speed. Twenty steel rods in each one add weight, so it slows down less when a ball takes energy out of it.</figcaption></figure>
+  <figure class="whole">${pic("rear")}<figcaption>And from behind. The two flywheels sit under the turret. Each one carries twenty M8 screws as weights, so it slows down less when a ball takes energy out of it.</figcaption></figure>
 
-  <p class="credit">Whole-robot pictures and the intake clip are Lambda Robotics' own renders. The turret sequences were rendered for this page from the print files, lit with a Poly Haven studio (CC0). The bee: S. K. Monckton, ZooKeys 591, 2016, and the news release that came with it.</p>
+  <p class="credit">The intake clip is Lambda Robotics' own render. The other pictures are rendered from the team's CAD, and the models are drawn live from it with three.js (MIT). Servos, encoder, motors, bearings and screws are the makers' own models. The bee: S. K. Monckton, ZooKeys 591, 2016, and the news release that came with it.</p>
 </article>`,
 
     mount(root, kit) {
@@ -117,50 +146,61 @@
       $(".all").classList.toggle("still", kit.still);
 
       const intake = kit.frames($(".intake canvas"), urls(INTAKE).filter((_, i) => innerWidth > 760 || i % 2 === 0));   // half the pictures on a phone, to save its memory
-      const build = kit.frames($(".build canvas"), urls(BUILD));
-      const aim = kit.frames($(".aim canvas"), urls(AIM));
 
+      // The turret in pieces. `open` runs from 0 (together) to 1 (apart).
+      let open = 0, show = () => {};
+      const CLOSED = { at: [0, -14, 42], w: 318, h: 262 }, OPEN = { at: [6, 0, 170], w: 440, h: 540 };
+      kit.cad($(".build canvas"), { model: "chilicola-turret", bake: true, still: D + "turret-live.webp", home: { az: -62, el: 27 }, fit: CLOSED, scale: 118, floor: -44, reach: 420,
+        setup(v) {
+          const pose = rig(v); let was = -1;
+          show = () => { if (open === was) return; was = open; const k = soft(open / .4), m = (a, b) => mix(a, b, k); v.fit({ at: CLOSED.at.map((a, i) => m(a, OPEN.at[i])), w: m(CLOSED.w, OPEN.w), h: m(CLOSED.h, OPEN.h) }); pose(0, MIDDLE, open); }; show();
+        } });
       const name = $(".now b"), size = $(".now span"); let said = -1;
-      const say = (t) => {
-        let i = 0; while (i < PARTS.length - 1 && t >= PARTS[i + 1][0]) i++;
-        if (i !== said) { said = i; name.textContent = PARTS[i][1]; size.textContent = PARTS[i][2]; }
-      };
-      if (kit.still) { intake.show(.42); build.show(1); say(1); $(".now").hidden = true; }
+      const say = (t) => { let i = 0; while (i < PARTS.length - 1 && t >= PARTS[i + 1][0]) i++; if (i !== said) { said = i; name.textContent = PARTS[i][1]; size.textContent = PARTS[i][2]; } };
+      if (kit.still) { intake.show(.42); open = 1; show(); $(".now").hidden = true; $(".build .side p").textContent = "Drag it to look around."; }
       else {
         kit.scrub($(".intake"), (p) => intake.show(p));
-        kit.scrub($(".build"), (p) => { const t = Math.min(1, Math.max(0, (p - .06) / .84)); build.show(t); say(t); });
+        kit.scrub($(".build"), (p) => { open = clamp((p - .05) / .55) * (1 - clamp((p - .72) / .24)); say(p < .72 ? open : 0); $(".now").classList.toggle("off", p > .74 || p < .03); show(); });
         say(0);
       }
 
-      // Aiming. The hood follows the hand with a limited speed, so the teeth never jump.
-      const cv = $(".aim canvas"), half = (AIM.n - 1) / 2, max = half * AIM.step;
-      const S = $("[data-s]"), H = $("[data-h]"), T = $("[data-t]");
-      const deg = (v) => (Math.abs(v) < .05 ? "0.0" : Math.abs(v).toFixed(1)) + "°";
-      const way = (v) => Math.abs(v) < .05 ? "" : v > 0 ? " right" : " left";
-      let want = 0, is = 0, held = null, from = 0, at = 1e9;
+      if (innerWidth <= 760) {                              // a phone has no room for the explanation beside the sliders: it goes above
+        const box = document.createElement("section"); box.className = "words grey"; box.append(...root.querySelectorAll(".aim .side > h3, .aim .side > p:not(.read)")); $(".aim").before(box);
+      }
+
+      // Aiming. Scrolling turns the turret once and moves the hood through its range; a hand on the gear or the sliders adds to that.
+      const out = (k) => $(`[data-${k}]`), Y = out("y"), H = out("h"), S = out("s"), P = out("p"), C = out("c"), yawBar = out("yaw"), tiltBar = out("tilt");
+      const wrap = (a) => a - Math.round(a / 360) * 360, sign = (x, n) => (Math.abs(x) < .5 / 10 ** n ? 0 : x).toFixed(n).replace("-", "\u2212");
+      let path = 0, handYaw = 0, handTilt = 0, viewer = null, pose = null; const is = { yaw: 0, tilt: MIDDLE };
+      const want = () => ({ yaw: soft(clamp((path - .04) / .92)) * 360 + handYaw, tilt: clamp(MIDDLE - 8 * Math.sin(soft(clamp((path - .04) / .92)) * 2 * Math.PI) + handTilt, MIN, MAX) });
       const draw = () => {
-        const i = Math.round(is / AIM.step); if (i === at) return; at = i;
-        const h = i * AIM.step; aim.at(half + i);
-        H.textContent = deg(h) + way(h); S.textContent = deg(h * 84 / 112) + way(-h); T.textContent = (Math.abs(h) / 360 * 84).toFixed(1);
-        cv.setAttribute("aria-valuenow", h.toFixed(1)); cv.setAttribute("aria-valuetext", `Hood ${deg(h)}${way(h)}, servo ${deg(h * .75)}${way(-h)}`);
+        const k = drive(is.tilt), y = wrap(is.yaw); Y.textContent = sign(y, 0) + "°"; H.textContent = is.tilt.toFixed(1) + "°"; S.textContent = sign(-is.yaw * 84 / 112, 0) + "°"; P.textContent = sign(k.pinion * 180 / Math.PI, 1) + "°"; C.textContent = sign(k.lift, 1) + " mm";
+        yawBar.value = y; tiltBar.value = is.tilt; yawBar.setAttribute("aria-valuetext", Y.textContent); tiltBar.setAttribute("aria-valuetext", H.textContent); pose?.(is.yaw, is.tilt);
       };
-      const wake = kit.loop(cv, (now, dt) => {
-        const gap = want - is; if (Math.abs(gap) < .02) { is = want; draw(); return false; }
-        const step = Math.min(Math.abs(gap) * (1 - Math.exp(-dt / 60)) + .01, dt * .2);
-        is += Math.sign(gap) * Math.min(step, Math.abs(gap)); draw();
-      });
-      const to = (v) => { want = Math.min(max, Math.max(-max, v)); if (kit.still) is = want; draw(); wake(); };
-      let perPx = .3;
-      kit.on(cv, "pointerdown", (e) => { held = e.pointerId; from = e.clientX; cv.setPointerCapture(held); perPx = 2 * max / (cv.clientWidth * .7); cv._w = want; cv.classList.add("held"); });
-      kit.on(cv, "pointermove", (e) => { if (e.pointerId === held) to(cv._w + (e.clientX - from) * perPx); });
-      const drop = (e) => { if (e.pointerId === held) { held = null; cv.classList.remove("held"); } };
-      kit.on(cv, "pointerup", drop); kit.on(cv, "pointercancel", drop);
-      kit.on(cv, "keydown", (e) => {
-        const k = { ArrowLeft: -AIM.step, ArrowDown: -AIM.step, ArrowRight: AIM.step, ArrowUp: AIM.step, PageDown: -15, PageUp: 15 }[e.key];
-        if (k) to(want + k); else if (e.key === "Home") to(-max); else if (e.key === "End") to(max); else return;
-        e.preventDefault();
-      });
+      const go = () => { if (kit.still || !viewer) { Object.assign(is, want()); draw(); } viewer?.change(); };
+      // Which gear is under the pointer: the gears are flat discs, their top 6.5 mm up. The turret in front of them wins.
+      const plane = (ray) => { const { origin: o, direction: d } = ray.ray, k = (6.5 - o.y) / d.y; return { k, x: o.x + d.x * k, y: -(o.z + d.z * k) }; };
+      const under = (ray) => {
+        const { k, x, y } = plane(ray), g = [[SERVO, 57, -.75], [ENCODER, 43, -1]].find(([c, r]) => Math.hypot(x - c[0], y - c[1]) < r + 2); if (!g || k < 0) return null;
+        const { origin: o, direction: d } = ray.ray, t = -o.x * d.x + (45 - o.y) * d.y - o.z * d.z; if (t < k && Math.hypot(o.x + d.x * t, o.y + d.y * t - 45, o.z + d.z * t) < 50) return null;
+        return { c: g[0], ratio: g[2], a: Math.atan2(y - g[0][1], x - g[0][0]) };
+      };
+      kit.cad($(".aim canvas"), { model: "chilicola-turret", bake: true, still: D + "turret-live.webp", home: { az: -62, el: 31 }, fit: { at: [0, -14, 42], w: 312, h: 262 }, scale: 118, floor: -44, reach: 420,
+        setup(v) { viewer = v; pose = rig(v); Object.assign(is, want()); draw(); },
+        drive(v, now, dt) {
+          const w = want(), a = w.yaw - is.yaw, b = w.tilt - is.tilt; if (!a && !b) return false; const k = 1 - Math.exp(-dt / 55);
+          is.yaw = Math.abs(a) < .02 ? w.yaw : is.yaw + a * k; is.tilt = Math.abs(b) < .004 ? w.tilt : is.tilt + b * k; draw(); return true;
+        },
+        over: (v, ray) => (under(ray) ? "grab" : "move"),
+        grab(v, ray) {
+          const g = under(ray); if (!g) return null; let last = g.a;
+          return { move(r) { const p = plane(r), a = Math.atan2(p.y - g.c[1], p.x - g.c[0]), d = wrap((a - last) * 180 / Math.PI); last = a; handYaw += clamp(d, -40, 40) / g.ratio; go(); }, end() {} };
+        } });
+      kit.on(yawBar, "input", () => { handYaw += wrap(+yawBar.value - want().yaw); go(); });
+      kit.on(tiltBar, "input", () => { handTilt = 0; handTilt = +tiltBar.value - want().tilt; go(); });
+      if (!kit.still) kit.scrub($(".aim"), (p) => { path = p; go(); });
       draw();
+      if (LIVE) kit.cad($(".live canvas"), { model: LIVE, home: { az: -60, el: 22 }, still: D + "front.webp" });
     }
   };
 }
