@@ -25,15 +25,18 @@ const THINGS = [
   { id: "chilicola", x: 3260, w: 457, page: "chilicola", name: "Chilicola v2",
     size: "Taped square, 457 mm (18 in) a side", line: "Its turret, standing in an 18 in square." },
   { id: "frc", x: 3800, w: 1180, page: "frc", name: "FRC 10951 robot",
-    size: "Bumpers about 855 mm a side", line: "Our 2026 robot, built for REBUILT." }
+    size: "Bumpers about 855 mm a side", line: "Our 2026 robot, built for REBUILT." },
+  { id: "concept", x: 5120, w: 902, page: "concept", name: "Concept robot",
+    size: "902 x 1,031 mm, 551 mm tall", line: "The one we didn't build. It never got past CAD." }
 ];
-const TAPE_END = 5000;
+const TAPE_END = 6150;
 
 // Project pages, in the order they lie along the tape. "Next" follows this order.
 // photos: rows of [picture, caption]; the first row is the opening picture.
 // patch: shown instead of a photo, a piece of the floor with the object or its outline on it.
 // centre: puts it in the middle of that piece of floor.
 const PAGES = {
+  concept: { title: "Concept robot", size: "902 x 1,031 mm, 551 mm tall", text: ["A concept robot for FRC Team 10951. It never got past CAD."], photos: [] },
   code: { title: "Code", size: "70 mm from strip to strip", text: [], photos: [] },   // pages/code.js has it all
   photos: {
     title: "Photographs", size: "Prints, 152 x 102 mm",
@@ -117,6 +120,7 @@ const LIST = [
   ["Haptic navigation vest", "About 450 x 500 mm", "A chest-mounted phone and vibration motors. In a drawer.", "vest"],
   ["Chilicola v2", "457 mm square", "Turret shooter for Lambda Robotics, FTC #36789.", "chilicola"],
   ["FRC Team 10951", "Bumpers about 855 mm a side", "2026 robot, Saigon South Dragons.", "frc"],
+  ["The one we didn't build", "902 x 1,031 mm", "A concept robot for FRC Team 10951. It never got past CAD.", "concept"],
   ["SLS printing", "No object yet", "I'm the only student operator of the school's SLS printer."],
   ["RoboKids", "VEX IQ kit", "I coach younger students in VEX IQ. Coaches may not touch the robot.", "robokids"]
 ];
@@ -135,6 +139,7 @@ const MENU = [
   { id: "arm", words: "SO-101, one added joint", mm: 452.5, w: 545, h: 285, x: 1.9, y: 0.3, tw: 460.0, th: 246.5 },
   { id: "vest", words: "Warns about obstacles", mm: 493.4, w: 471, h: 364, x: 2.0, y: 0.9, tw: 460.0, th: 360.1 },
   { id: "chilicola", words: "Turret robot for FTC", mm: 496.6, w: 474, h: 332, x: 4.6, y: 0.6, tw: 460.0, th: 327.1 },
+  { id: "concept", words: "The one we didn't build", mm: 901.6, w: 1245, h: 801, x: 0, y: 0, tw: 1245, th: 801 },
   { id: "frc", words: "Our 2026 robot", mm: 1171.0, w: 1242, h: 1076, x: 108.9, y: 0.9, tw: 1100.0, th: 919.4 },
 ];
 const PHOTO_INSTAGRAM = { handle: "@4p3rture", url: "https://www.instagram.com/4p3rture/" };
@@ -146,6 +151,7 @@ const INSTAGRAM = { handle: "@n0tbond", url: "https://www.instagram.com/n0tbond/
 /* images:start */
 const SPRITES = {
   pollen: {"src": "img/pollen.webp", "w": 509, "h": 413, "ppm": 3.2, "left": 83, "ground": 316, "alt": "Hollow yellow plastic ball with round holes, 71 mm across. Render from the team's model of the BIOBUZZ Pollen."},
+  concept: {"src": "img/concept.webp", "w": 1341, "h": 1384, "ppm": 1.3, "left": 52, "ground": 1340, "alt": "Concept robot of FRC Team 10951 from above: red bumpers, black truss side plates, a drum shooter. Render from the CAD."},
   code: {"src": "img/outline-code.webp", "w": 516, "h": 512, "ppm": 3.2, "left": 115.2, "ground": 426, "alt": "Two short strips of white tape stuck to the carpet, 70 mm apart."},
   photos: {"src": "img/photos.webp", "w": 823, "h": 413, "ppm": 3.2, "left": 14, "ground": 370, "alt": "Two printed photographs: a basalt rock coast, and two dogs running on grass, one carrying a throwing toy."},
   links: {"src": "img/links.webp", "w": 747, "h": 481, "ppm": 3.2, "left": 41, "ground": 409, "alt": "Two black 3D printed arm links, both cracked at the servo mount."},
@@ -165,6 +171,8 @@ const FLOOR = {
     {"src": "img/blade-2.webp", "w": 3200, "h": 120, "x": 2000, "left": 0, "axis": 59.0},
     {"src": "img/blade-3.webp", "w": 3200, "h": 120, "x": 3000, "left": 0, "axis": 59.0},
     {"src": "img/blade-4.webp", "w": 3200, "h": 120, "x": 4000, "left": 0, "axis": 59.0},
+    {"src": "img/blade-5.webp", "w": 3200, "h": 120, "x": 5000, "left": 0, "axis": 59.0},
+    {"src": "img/blade-6.webp", "w": 3200, "h": 120, "x": 6000, "left": 0, "axis": 59.0},
     {"src": "img/tape-hook.webp", "w": 112, "h": 120, "x": 0, "left": 25.6, "axis": 59.0}
   ],
   bladeBlur: {"src": "img/blade-blur.webp", "w": 3200, "h": 120, "axis": 59.0},

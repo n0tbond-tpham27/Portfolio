@@ -23,7 +23,7 @@ vec3 studio(vec3 d){
 
 // ---------- shared shader pieces ----------
 const SHADE = `
-uniform highp sampler2DShadow cadDepth; uniform mat4 cadLight[${L}]; uniform vec4 cadDir[${L}]; uniform float cadSoft; uniform float cadSize; uniform vec2 cadTurn;
+uniform highp sampler2DShadow cadDepth; uniform mat4 cadLight[${L}]; uniform vec4 cadDir[${L}]; uniform float cadSoft; uniform float cadSize; uniform vec2 cadTurn; uniform float cadUnder;
 float cadLit(int i, vec3 p, vec3 n){
   vec4 q = cadLight[i]*vec4(p + n*cadSize*.0022, 1.); vec3 s = q.xyz;
   if(abs(s.x-.5)>.495||abs(s.y-.5)>.495) return 1.;
@@ -36,7 +36,7 @@ const VISIBLE = `
 vec2 cadSee(vec3 p, vec3 n, vec3 r, float rough){       // x: how much of the light reaches this point, y: how much of what it mirrors
   float tight = mix(26.,3.,smoothstep(.12,.7,rough)), a=0.,A=0.,b=0.,B=0.;
   for(int i=0;i<${L};i++){ vec3 l=cadDir[i].xyz; float w=cadDir[i].w, nl=max(dot(n,l),0.), g=pow(max(dot(r,l),0.),tight), s=nl>0.?cadLit(i,p,n):0.; a+=s*nl*w; A+=nl*w; b+=s*g*w; B+=g*w; }
-  float h=smoothstep(-.02,.34,p.y/cadSize), under=.10+.90*h, f=1.6*(.5-.5*n.y), F=5.*pow(max(-r.y+.15,0.),1.2);
+  float h=max(smoothstep(-.02,.34,p.y/cadSize),cadUnder), under=.10+.90*h, f=1.6*(.5-.5*n.y), F=5.*pow(max(-r.y+.15,0.),1.2);
   float d=(a+f*under)/(A+f+1e-3), m=(b+F*under+.35*d)/(B+F+.35);
   return vec2(d,m);
 }`;
@@ -67,7 +67,10 @@ const MATERIALS = {
   black_plastic: { color: 0x19191a, roughness: .46 }, rubber: { color: 0x141414, roughness: .82, specularIntensity: .6 },
   aluminium: { color: 0xb4b7ba, metalness: 1, roughness: .38, surface: "brushed" }, black_anodised: { color: 0x2c2d2f, metalness: .85, roughness: .42 },
   steel: { color: 0xc3c4c6, metalness: 1, roughness: .26 }, brass: { color: 0xd9b45c, metalness: 1, roughness: .3 },
-  clear: { color: 0xa9bcc4, roughness: .06, clear: .10 }, smoked: { color: 0x2a2c30, roughness: .08, clear: .5 },
+  // Clear sheet: haze is what one surface swallows seen square on; the rest is what a real surface of index 1.5 mirrors. Its sawn edges are a material of their own, because that is where the light comes out.
+  clear: { color: 0x74868c, roughness: .05, clear: .045 }, clear_edge: { color: 0xb9cdd0, roughness: .3, edge: .68 }, smoked: { color: 0x101113, roughness: .08, clear: .45 },
+  red_acrylic: { color: 0xad0e15, roughness: .1 }, red_edge: { color: 0xe2262a, roughness: .35 },
+  yellow_print: { color: 0xefb70c, roughness: .46, surface: "print" }, grey_print: { color: 0x37393b, roughness: .47, surface: "print" },
   bumper_blue: { color: 0x1d4583, roughness: .86, sheen: .5, sheenRoughness: .5, sheenColor: 0x6f9be0, surface: "fabric" }, bumper_red: { color: 0xb01c22, roughness: .86, sheen: .5, sheenRoughness: .5, sheenColor: 0xe08080, surface: "fabric" },
   green_wheel: { color: 0x3fa535, roughness: .55 }, orange_roller: { color: 0xea6a14, roughness: .5 }, orange_print: { color: 0xe8701c, roughness: .48 }, blue_wheel: { color: 0x1f4fc4, roughness: .55 },
   yellow: { color: 0xf0bf12, roughness: .5 }, white_plastic: { color: 0xeeeeec, roughness: .45 }, grey_plastic: { color: 0x8a8d90, roughness: .5 }, wood: { color: 0xc9a06a, roughness: .7 }, red: { color: 0xc01f1f, roughness: .5 }
@@ -75,26 +78,36 @@ const MATERIALS = {
 
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 // Direction and weight of shadow light i in pass k. Pass 0 is the one you see while things move.
-const aim = (i, k, out) => {
+const aim = (i, k, out, below) => {
   let j = i; for (const b of STUDIO.boxes) {
     if (j < b.n) { const u = (halton(k * b.n + j + 1, 2) + (k ? 0 : .25 / b.n)) % 1, v = halton(k * b.n + j + 1, 3), z = b.at.clone().normalize(), x = V3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x);
       out.copy(z).addScaledVector(x, (2 * u - 1) * b.w).addScaledVector(y, (2 * v - 1) * b.h).normalize(); return b.glow * 4 * b.w * b.h / b.n; }
     j -= b.n; }
   const n = STUDIO.dome, m = k * n + j, u = ((.5 + m * .7548776662) % 1) * .98 + .01, v = (.5 + m * .569840291) % 1, r = Math.sqrt(1 - u * u);
-  out.set(Math.cos(v * 6.2832) * r, Math.max(.06, u), Math.sin(v * 6.2832) * r); return STUDIO.sky * 6.2832 / n * 1.6;
+  out.set(Math.cos(v * 6.2832) * r, Math.max(.06, u), Math.sin(v * 6.2832) * r); if (below) out.y = -out.y; return STUDIO.sky * 6.2832 / n * (below ? 4 : 1.6);
 };
 
 const files = new Map();                                  // one download per model while a page is open
-const load = (url) => { if (!files.has(url)) { const p = fetch(url).then((r) => { if (!r.ok) throw new Error(url + " " + r.status); return r.arrayBuffer(); }); files.set(url, p); p.catch(() => files.delete(url)); } return files.get(url); };
+const breathe = () => new Promise((ok) => (window.scheduler?.yield ? scheduler.yield().then(ok) : setTimeout(ok)));
+const unpack64 = async (s) => {                           // base64 -> bytes; in slices with a pause between them where the browser can't do it itself
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s).buffer;
+  const out = new Uint8Array(s.length / 4 * 3 - (s.endsWith("==") ? 2 : s.endsWith("=") ? 1 : 0)), STEP = 1 << 18;
+  for (let i = 0, o = 0; i < s.length; i += STEP) { const b = atob(s.slice(i, i + STEP)); for (let k = 0; k < b.length; k++) out[o++] = b.charCodeAt(k); await breathe(); }
+  return out.buffer;
+};
+const load = (url) => { if (!files.has(url)) { const p = fetch(url).then((r) => { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }).then((d) => unpack64(d.glb)); files.set(url, p); p.catch(() => files.delete(url)); } return files.get(url); };
 export const forget = () => files.clear();
 const decoder = async () => { try { if (T.MeshoptDecoder.supported) { await T.MeshoptDecoder.ready; return T.MeshoptDecoder; } } catch {} return T.MeshoptDecoderPlain; };   // the plain one needs no WebAssembly
 
 /* open(canvas, kit, o) -> viewer
-   o.url      the .glb
+   o.url      the model: {"glb": base64}
    o.fit      { at: [x, y, z], w, h }  what has to fit in the picture, in mm, Z up as in CAD; left out: the whole model
    o.home     { az, el } degrees, CAD axes (az -90 looks along +y)
    o.bake     true for models whose parts need layer lines and exact part frames
+   o.floor    height of the floor in mm, for models that don't stand on zero
+   o.under    true: the view may go right under the model. The floor's shadow fades, and light comes from below
    o.setup(v) once, when the parts are there. v.parts: Map(name -> object), v.root (mm, Z up), v.change() after moving something
+   o.drawn(v) after each picture in which something moved, for words that follow a part: v.spot(vector in mm, Z up) gives its place on the canvas in px
    o.grab(v, ray, event)  return { move(ray, event), end() } to take a drag for yourself, or nothing to let it turn the view */
 export async function open(canvas, kit, o) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: false });
@@ -116,12 +129,12 @@ export async function open(canvas, kit, o) {
 
   const depth = keep(new T.WebGLRenderTarget(TILE * 4, TILE * 2, { depthTexture: new T.DepthTexture(TILE * 4, TILE * 2, T.UnsignedIntType) })); depth.depthTexture.compareFunction = T.LessEqualCompare; depth.depthTexture.minFilter = depth.depthTexture.magFilter = T.LinearFilter;
   const U = { cadDepth: { value: depth.depthTexture }, cadLight: { value: Array.from({ length: L }, () => new T.Matrix4()) }, cadDir: { value: Array.from({ length: L }, () => new T.Vector4()) },
-    cadSoft: { value: .004 }, cadSize: { value: 1 }, cadTurn: { value: new T.Vector2(1, 0) }, cadExposure: { value: o.exposure || 1.25 } };
+    cadSoft: { value: .004 }, cadSize: { value: 1 }, cadTurn: { value: new T.Vector2(1, 0) }, cadUnder: { value: 0 }, cadExposure: { value: o.exposure || 1.25 } };
 
   const patch = (m, spec) => {
     const own = { cadLayer: { value: V3(0, 0, 1) }, cadFrame: { value: new T.Matrix4() } }; m.userData.own = own;
-    const surf = SURFACE[spec.surface] || "", clear = spec.clear;
-    m.customProgramCacheKey = () => "cad" + (o.bake ? "b" : "") + (spec.surface || "") + (clear ? "c" : "");
+    const surf = SURFACE[spec.surface] || "", clear = spec.clear, edge = spec.edge;
+    m.customProgramCacheKey = () => "cad" + (o.bake ? "b" : "") + (spec.surface || "") + (clear ? "c" : edge ? "e" : "");
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U, own);
       s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vCad; varying vec3 vPart; varying vec3 vPartN;\nvoid main() {").replace("#include <project_vertex>", `#include <project_vertex>
@@ -133,10 +146,12 @@ export async function open(canvas, kit, o) {
       s.fragmentShader = s.fragmentShader.replace("void main() {", `varying vec3 vCad; varying vec3 vPart; varying vec3 vPartN; uniform vec3 cadLayer; uniform mat4 cadFrame4; uniform float cadExposure;\n#define cadFrame mat3(cadFrame4)\n${SHADE}${VISIBLE}${TONE}${NOISE}\nvoid main() {`)
         .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + surf)
         .replace("#include <lights_fragment_maps>", `#include <lights_fragment_maps>
-          { vec3 wn=inverseTransformDirection(normal,viewMatrix), wv=inverseTransformDirection(geometryViewDir,viewMatrix); vec2 see=cadSee(vCad,wn,reflect(-wv,wn),material.roughness); irradiance*=see.x; radiance*=see.y; }`)
+          { vec3 wn=inverseTransformDirection(normal,viewMatrix), wv=inverseTransformDirection(geometryViewDir,viewMatrix); vec2 see=cadSee(vCad,wn,reflect(-wv,wn),material.roughness); if(cadUnder>0.){ vec3 lo=vec3(.36,-.86,.36), R=reflect(-wv,wn); irradiance+=cadUnder*vec3(1.9)*pow(max(dot(wn,lo)*.5+.5,0.),3.); radiance+=cadUnder*vec3(2.6)*smoothstep(.62,.95,dot(R,lo)); }
+            irradiance*=see.x; radiance*=see.y; }`)
         .replace("#include <tonemapping_fragment>", clear
-          ? `{ float f=pow(1.-saturate(abs(dot(normal,geometryViewDir))),3.); float a=clamp(opacity+f*.55,0.,1.); vec3 sp=cadTone(totalSpecular*.9); gl_FragColor=vec4(cadTone(diffuseColor.rgb*1.1)*a*(1.-f*.35)+sp, a); }`
-          : "gl_FragColor.rgb=cadTone(gl_FragColor.rgb);")
+          ? `{ float c=max(abs(dot(normal,geometryViewDir)),.05), F=.04+.96*pow(1.-c,5.), swallowed=1.-exp(-opacity/max(c,.2));      // the slanted way through is longer
+              gl_FragColor=vec4(cadTone(totalSpecular*.62)+diffuseColor.rgb*swallowed, 1.-(1.-F)*(1.-swallowed)); }`
+          : edge ? "gl_FragColor=vec4(cadTone(gl_FragColor.rgb)*opacity, opacity);" : "gl_FragColor.rgb=cadTone(gl_FragColor.rgb);")
         .replace("#include <colorspace_fragment>", "").replace("#include <premultiplied_alpha_fragment>", "");
       s.uniforms.cadFrame4 = own.cadFrame;
     };
@@ -144,12 +159,12 @@ export async function open(canvas, kit, o) {
   };
   const made = new Map();
   const material = (src, node) => {
-    const spec = MATERIALS[src.name] || { color: src.color.getHex(), roughness: src.roughness ?? .5, metalness: src.metalness ?? 0, clear: src.opacity < .95 ? src.opacity * .5 : 0 };
+    const spec = MATERIALS[src.name] || { color: src.color.getHex(), roughness: src.roughness ?? .5, metalness: src.metalness ?? 0, clear: src.opacity < .95 ? src.opacity * .15 : 0 };
     const id = src.name + (o.bake ? node.uuid : ""); if (made.has(id)) return made.get(id);
     const m = keep(new T.MeshPhysicalMaterial({ color: spec.color, roughness: spec.roughness, metalness: spec.metalness || 0, specularIntensity: spec.specularIntensity ?? 1, ior: spec.ior || 1.5, sheen: spec.sheen || 0, sheenRoughness: spec.sheenRoughness || 1, sheenColor: spec.sheenColor || 0 }));
-    if (spec.clear) { m.transparent = true; m.opacity = spec.clear; m.depthWrite = false; m.side = T.DoubleSide; m.blending = T.CustomBlending; m.blendEquation = T.AddEquation; m.blendSrc = T.OneFactor; m.blendDst = T.OneMinusSrcAlphaFactor; m.forceSinglePass = false; }
+    if (spec.clear || spec.edge) { m.transparent = true; m.opacity = spec.clear || spec.edge; m.depthWrite = false; m.side = spec.edge ? T.FrontSide : T.DoubleSide; m.blending = T.CustomBlending; m.blendEquation = T.AddEquation; m.blendSrc = T.OneFactor; m.blendDst = T.OneMinusSrcAlphaFactor; m.forceSinglePass = false; }
     if (src.vertexColors) m.vertexColors = true;
-    patch(m, spec); m.userData.clear = !!spec.clear; made.set(id, m); return m;
+    patch(m, spec); m.userData.clear = spec.clear ? 3 : spec.edge ? 2 : 0; made.set(id, m); return m;
   };
 
   // ---------- the model, in millimetres, Z up ----------
@@ -167,7 +182,7 @@ export async function open(canvas, kit, o) {
     g.computeBoundingSphere(); n.material = material(old, n); const own = n.material.userData.own;
     const lay = n.parent?.userData.layer || n.userData.layer; if (lay) own.cadLayer.value.fromArray(lay);
     n.onBeforeRender = () => own.cadFrame.value.copy(n.matrixWorld);
-    solid.push(n); if (n.material.userData.clear) { n.layers.set(1); n.renderOrder = 3; }
+    solid.push(n); if (n.material.userData.clear) { n.layers.set(1); n.renderOrder = n.material.userData.clear; }
     tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (n.isInstancedMesh ? n.count : 1);
   });
 
@@ -178,17 +193,18 @@ export async function open(canvas, kit, o) {
     fragmentShader: SHADE + `varying vec3 vCad; uniform vec3 paper; uniform float reach; uniform vec2 view;
       void main(){ float a=0.,A=1.; if(moving>.5) a=1.-.85*texture2D(soft,(vCad.xz-cadMid)/reach*.5+.5).r; else { A=0.; for(int i=0;i<${L};i++){ float w=cadDir[i].w*cadDir[i].y; a+=w*cadLit(i,vCad,vec3(0.,.4,0.)); A+=w; } }
         vec2 q=gl_FragCoord.xy/view, e=mix(1.-smoothstep(vec2(.55),vec2(.98),abs(q*2.-1.)),vec2(1.),smoothstep(1.05,1.7,zoom));
-        float dark=(1.-a/A)*(1.-smoothstep(.5,1.,length(vCad.xz-cadMid)/reach)); dark=min(.86,pow(max(0.,dark-.07)/.93,1.12)*.98)*min(1.,e.x*e.y); gl_FragColor=vec4(paper*(1.-dark),1.); }`.replace("uniform float reach;", "uniform float reach; uniform float zoom; uniform vec2 cadMid; uniform sampler2D soft; uniform float moving;") })));
-  Object.assign(floor.material.uniforms, { cadMid: { value: new T.Vector2() }, soft: { value: null }, moving: { value: 1 } }); floor.rotation.x = -Math.PI / 2; floor.renderOrder = -1; floor.layers.set(2); scene.add(floor);
+        float dark=(1.-a/A)*(1.-smoothstep(.5,1.,length(vCad.xz-cadMid)/reach)); dark=min(.86,pow(max(0.,dark-.07)/.93,1.12)*.98)*min(1.,e.x*e.y)*fade; gl_FragColor=vec4(paper*(1.-dark),1.); }`.replace("uniform float reach;", "uniform float reach; uniform float zoom; uniform vec2 cadMid; uniform sampler2D soft; uniform float moving; uniform float fade;") })));
+  Object.assign(floor.material.uniforms, { cadMid: { value: new T.Vector2() }, soft: { value: null }, moving: { value: 1 }, fade: { value: 1 } }); floor.rotation.x = -Math.PI / 2; floor.renderOrder = -1; floor.layers.set(2); scene.add(floor);
 
   // ---------- shadow maps ----------
   const plain = keep(new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })), lamp = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), ballBox = new T.Sphere(), box = new T.Box3(), tmp = V3(), one = new T.Matrix4(), corner = new T.Box3(), half = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
   lamp.layers.set(0);
+  let below = false;                                       // the camera is under the model: the three dome lights shine up instead of down
   const cast = (k, from = 0, count = L) => {
-    if (k === 0) { box.makeEmpty(); for (const n of solid) if (n.visible) { n.updateWorldMatrix(true, false); if (!n.geometry.boundingBox) n.geometry.computeBoundingBox(); if (n.isInstancedMesh) { for (let i = 0; i < n.count; i++) { n.getMatrixAt(i, one); box.union(corner.copy(n.geometry.boundingBox).applyMatrix4(one.premultiply(n.matrixWorld))); } } else box.union(corner.copy(n.geometry.boundingBox).applyMatrix4(n.matrixWorld)); }
+    if (k === 0) { box.makeEmpty(); for (const n of solid) if (n.visible && n.parent.visible) { n.updateWorldMatrix(true, false); if (!n.geometry.boundingBox) n.geometry.computeBoundingBox(); if (n.isInstancedMesh) { for (let i = 0; i < n.count; i++) { n.getMatrixAt(i, one); box.union(corner.copy(n.geometry.boundingBox).applyMatrix4(one.premultiply(n.matrixWorld))); } } else box.union(corner.copy(n.geometry.boundingBox).applyMatrix4(n.matrixWorld)); }
       box.getBoundingSphere(ballBox); }
     const R = ballBox.radius * 1.02; renderer.setRenderTarget(depth); scene.overrideMaterial = plain;
-    for (let q = 0; q < count; q++) { const i = (from + q) % L, w = aim(i, k, tmp), d = U.cadDir.value[i]; d.set(tmp.x, tmp.y, tmp.z, w);
+    for (let q = 0; q < count; q++) { const i = (from + q) % L, w = aim(i, k, tmp, below), d = U.cadDir.value[i]; d.set(tmp.x, tmp.y, tmp.z, w);
       lamp.left = lamp.bottom = -R; lamp.right = lamp.top = R; lamp.near = 0; lamp.far = 4 * R; lamp.position.copy(ballBox.center).addScaledVector(tmp, 2 * R); lamp.up.set(0, 0, 1); lamp.lookAt(ballBox.center); lamp.updateProjectionMatrix(); lamp.updateMatrixWorld();
       U.cadLight.value[i].copy(half).multiply(lamp.projectionMatrix).multiply(lamp.matrixWorldInverse);
       const x = (i % 4) * TILE, y = (i >> 2) * TILE; depth.viewport.set(x, y, TILE, TILE); depth.scissor.set(x, y, TILE, TILE); depth.scissorTest = true; renderer.setRenderTarget(depth); renderer.clear(false, true, false); renderer.render(scene, lamp); }
@@ -227,29 +243,32 @@ export async function open(canvas, kit, o) {
     let r = Math.min(2, devicePixelRatio || 1); r = Math.min(r, Math.sqrt(3.4e6 / (w * h))); const x = Math.round(w * r), y = Math.round(h * r); if (x === W && y === H) return true;
     W = x; H = y; renderer.setPixelRatio(1); renderer.setSize(W, H, false); live.setSize(W, H); mean.forEach((m) => m.setSize(W, H)); show.u.size.value.set(W, H); cam.aspect = W / H; return true;
   };
-  let moved = true, posed = true, pass = 0, flip = 0, q = 1, slow = 0, good = 0, spent = 0, base = 16.7, shadeAt = 0; const heavy = tris > 5e5;
+  let moved = true, posed = true, pass = 0, flip = 0, q = 1, slow = 0, good = 0, spent = 0, base = 16.7, shadeAt = 0, old = 0, turnOf = 0; const heavy = tris > 5e5, big = tris > 2.5e5;
   const draw = (scale) => {
     const w = Math.round(W * scale), h = Math.round(H * scale); live.viewport.set(0, 0, w, h); live.scissor.set(0, 0, w, h); live.scissorTest = scale < 1; floor.material.uniforms.view.value.set(w, h); floor.material.uniforms.zoom.value = view.zoom / home.zoom;
     renderer.setRenderTarget(live); renderer.setClearColor(paper, 1); renderer.clear(); renderer.render(scene, cam);
   };
   const present = (tex, scale) => { show.u.a.value = tex; show.u.q.value = scale; renderer.setRenderTarget(null); renderer.setViewport(0, 0, W, H); renderer.render(show, flatCam); };
   const v = { root, parts, scene, cam, canvas, T, get triangles() { return Math.round(tris); }, calls: 0, change() { posed = moved = true; wake(); }, view, home, get settled() { return pass >= FINE && !moved; },
-    fit(f) { fit = f; moved = true; wake(); }, look(p) { Object.assign(view, p); moved = true; wake(); }, end };
+    spot(p) { const q = tmp.set(p.x, p.z, -p.y).project(cam); return [(q.x + 1) / 2 * canvas.clientWidth, (1 - q.y) / 2 * canvas.clientHeight]; },
+    fit(f) { fit = f; moved = true; wake(); }, look(p) { Object.assign(view, p); moved = true; wake(); }, glide(p) { spin.az = spin.el = 0; back = p; if (kit.still) { Object.assign(view, back); back = null; } moved = true; wake(); }, end };
 
   const frame = (now, dt) => {
     if (dead || !size()) return false;
     let turning = false; const drive = o.drive?.(v, now, dt); if (drive) turning = true;
-    if (back) { const k = kit.still ? 1 : 1 - Math.exp(-dt / 130); let far = 0; for (const n of ["az", "el", "zoom"]) { const d = home[n] - view[n]; view[n] += d * k; far = Math.max(far, Math.abs(d) * (n === "zoom" ? 60 : 1)); } if (far < .05) { Object.assign(view, home); back = null; } moved = true; }
+    if (back) { const k = kit.still ? 1 : 1 - Math.exp(-dt / 130); let far = 0; for (const n of ["az", "el", "zoom"]) { if (back[n] === undefined) continue; const d = back[n] - view[n]; view[n] += d * k; far = Math.max(far, Math.abs(d) * (n === "zoom" ? 60 : 1)); } if (far < .05) { Object.assign(view, back); back = null; } moved = true; }
     else if (!held.size && (spin.az || spin.el)) { view.az += spin.az * dt; view.el += spin.el * dt; const k = Math.exp(-dt / 260); spin.az *= k; spin.el *= k; if (Math.hypot(spin.az, spin.el) < .0015) spin.az = spin.el = 0; moved = true; }
-    view.el = Math.min(88, Math.max(4, view.el));
+    view.el = Math.min(o.under ? 89 : 88, Math.max(o.under ? -89 : 4, view.el));
+    if (o.under) { const low = view.el < -3; if (low !== below) { below = low; posed = true; } U.cadUnder.value = Math.min(1, Math.max(0, (4 - view.el) / 16)); floor.visible = view.el > 0; floor.material.uniforms.fade.value = Math.min(1, Math.max(0, view.el / 9)); }
     renderer.info.reset();
     if (moved) {
       if (pass === 0 && dt < 100) {                       // hold the screen's rate: fewer pixels while moving if it can't keep up, more again if it can
         base = Math.min(base, Math.max(6.5, base * .9 + dt * .1)); if (dt > base * 1.45) { slow++; good = 0; } else { good++; slow = Math.max(0, slow - .25); }
         if (slow > 5 && q > .5) { q = Math.max(.5, q * .84); slow = 0; } else if (good > 160 && q < 1) { q = Math.min(1, q * 1.1); good = 0; }
       }
-      if (posed || shadeAt !== 0) { U.cadTurn.value.set(1, 0); U.cadSoft.value = .0085; U.cadSoft.value = .02; cast(0); pool(); U.cadSoft.value = .0085; posed = false; shadeAt = 0; }
-      floor.material.uniforms.moving.value = 1; cam.clearViewOffset(); place(); draw(q); present(live.texture, q); v.calls = renderer.info.render.calls; moved = false; pass = 0; spent = now; turning = true; ready();
+      if (posed || old > 0 || shadeAt !== 0) {               // parts of a big model move: two of the eight lights look again in each frame, so all are at most four frames behind
+        if (posed) old = L; const all = !big || shadeAt !== 0, n = all ? L : 2; U.cadTurn.value.set(1, 0); U.cadSoft.value = .02; cast(0, all ? 0 : turnOf, n); pool(); U.cadSoft.value = .0085; turnOf = (turnOf + n) % L; old = Math.max(0, old - n); posed = false; shadeAt = 0; }
+      floor.material.uniforms.moving.value = 1; cam.clearViewOffset(); place(); draw(q); present(live.texture, q); o.drawn?.(v); v.calls = renderer.info.render.calls; moved = old > 0; pass = 0; spent = now; turning = true; ready();
     } else if (!turning && !held.size && pass < FINE) {
       const k = pass;                                      // pass 0 is the moving picture once more at full size, so nothing jumps when the refining starts
       floor.material.uniforms.moving.value = k ? 0 : 1;
@@ -268,7 +287,7 @@ export async function open(canvas, kit, o) {
   const ray = new T.Raycaster(); ray.layers.enable(1);
   const point = (e) => { const b = canvas.getBoundingClientRect(); cam.clearViewOffset(); ray.setFromCamera(new T.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); return ray; };
   const zoom = (k) => { view.zoom = Math.min(5, Math.max(.7, view.zoom * k)); back = null; moved = true; wake(); };
-  const goHome = () => { spin.az = spin.el = 0; back = true; if (kit.still) { Object.assign(view, home); back = null; } moved = true; wake(); };
+  const goHome = () => { spin.az = spin.el = 0; back = home; if (kit.still) { Object.assign(view, home); back = null; } moved = true; wake(); };
   kit.on(canvas, "pointerdown", (e) => {
     if (e.button) return; held.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp, sure: e.pointerType !== "touch" }); canvas.setPointerCapture(e.pointerId); spin.az = spin.el = 0; back = null; wasTap = { x: e.clientX, y: e.clientY, t: e.timeStamp };
     if (held.size === 1) task = o.grab?.(v, point(e), e) || null; else { task?.end?.(); task = null; const [a, b] = [...held.values()]; gap = Math.hypot(a.x - b.x, a.y - b.y); }
@@ -299,6 +318,7 @@ export async function open(canvas, kit, o) {
   o.setup?.(v);
   scene.updateMatrixWorld(true); cast(0);
   if (!fit) { const s = box.getSize(V3()), c = box.getCenter(V3()); fit = { at: [c.x, -c.z, c.y], w: Math.hypot(s.x, s.z) * 1.12, h: (s.y + Math.hypot(s.x, s.z) * .62) * 1.08 }; if (o.stand !== false) floor.position.y = box.min.y; }
+  if (o.floor !== undefined) floor.position.y = o.floor;
   const across = o.reach || Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) * 1.1; floor.scale.setScalar(across); floor.material.uniforms.reach.value = across; floor.material.uniforms.cadMid.value.set(ballBox.center.x, ballBox.center.z); U.cadSize.value = o.scale || ballBox.radius;
   let ready; const first = new Promise((ok) => { ready = ok; });
   posed = moved = true; wake(); v.first = first; canvas.cad = v; return v;

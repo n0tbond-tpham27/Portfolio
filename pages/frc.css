@@ -70,3 +70,8 @@
 .sub-frc .live canvas:focus:not(:focus-visible) { outline: 0; } .sub-frc .live canvas:focus-visible { outline-offset: -4px; }
 .sub-frc .live figcaption { margin-left: var(--edge); margin-right: var(--edge); }
 @media (max-width: 760px) { .sub-frc .live canvas { height: 100vw; } }
+
+.sub-frc .other { display: grid; grid-template-columns: 7fr 5fr; gap: 4vw; align-items: center; }
+.sub-frc .other img { display: block; width: 100%; height: auto; }
+.sub-frc .other p a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+@media (max-width: 760px) { .sub-frc .other { display: flex; flex-direction: column; align-items: stretch; gap: 20px; } }

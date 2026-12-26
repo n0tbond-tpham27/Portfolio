@@ -7,6 +7,7 @@ const PICS = {
   thinkpad: { src: "img/ui/i-thinkpad.webp", w: 1265, h: 1253, cut: 1 },
   arm: { src: "img/ui/i-arm.webp", w: 1600, h: 825, cut: 1 },
   vest: { src: "img/ui/i-vest.webp", w: 1400, h: 1170, cut: 1 },
+  concept: { src: "img/ui/i-concept.webp", w: 1245, h: 801, cut: 1 },
   chilicola: { src: "img/ui/i-chilicola.webp", w: 1023, h: 890, cut: 1 },
   frc: { src: "img/ui/i-frc.webp", w: 1364, h: 1183, cut: 1 },
 };

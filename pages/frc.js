@@ -1,6 +1,6 @@
 // FRC Team 10951.
 {
-// The robot as live CAD: run work/cad/frc.py on the Onshape export, which writes site/models/frc.glb, then set this to true.
+// The robot as live CAD: run work/cad/frc.py on the Onshape export, which writes site/models/frc.json, then set this to true.
 const LIVE = true;
 const D = "img/sub/frc/";
 const pic = (f, w, h, alt) => `<img src="${D}${f}.webp" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
@@ -88,9 +88,12 @@ ${LIVE ? `<figure class="live"><canvas tabindex="0" role="img" aria-label="Live 
   </div>
 </section>
 
-<section class="unbuilt">
-  <h3>The one we didn't build</h3>
-  <figure class="live"><canvas tabindex="0" role="img" aria-label="Live CAD model of a concept robot that was never built. Drag or use the arrow keys to look around it."></canvas><figcaption>A concept robot. It never got past CAD. The file is called “Mass dumper robot”, and it is 910 x 1,037 mm and 551 mm tall. Drag to turn it.</figcaption></figure>
+<section class="other">
+  <a href="#concept"><img src="img/ui/i-concept.webp" width="1245" height="801" alt="CAD render of a robot with red bumpers, black truss side plates and clear hopper walls." loading="lazy" decoding="async"></a>
+  <div class="prose">
+    <h3>The one we didn't build</h3>
+    <p>There is one more robot, a concept that never got past CAD. <a href="#concept">It has its own page.</a></p>
+  </div>
 </section>
 
 <section class="swerve">
@@ -116,7 +119,6 @@ ${LIVE ? `<figure class="live"><canvas tabindex="0" role="img" aria-label="Live 
 
   mount(root, kit) {
     if (LIVE) kit.cad(root.querySelector(".live canvas"), { model: "frc", home: { az: -58, el: 20 } });
-    kit.cad(root.querySelector(".unbuilt canvas"), { model: "dumper", home: { az: -50, el: 24 } });
     ballPath(root.querySelector(".ball"), kit);
     gears(root.querySelector(".train"), kit);
   }

@@ -45,8 +45,8 @@ const frameBlob = async (url) => {
   return file ? unpack(file).get(+m[2]) : (await fetch(url)).blob();
 };
 
-// Live CAD models are site/models/<name>.glb. If a server refuses that ending, copy the same file to <name>.bin and write "bin" here.
-const CAD_EXT = "glb";
+// Live CAD models are models/<name>.json: {"glb": "<the .glb file in base64>"}, because the host won't hand out .glb. work/cad/ship.py writes them.
+const CAD_EXT = "json";
 
 const Kit = (scroller) => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
