@@ -1,9 +1,7 @@
-// Code. The kitbot that has to know where it is, then the driving sim.
-// Kitbot: github.com/n0tbond-tpham27/odometry-kitbot-26. Sim: github.com/n0tbond-tpham27/scrimyard.
+// Code. The kitbot that has to know where it is: github.com/n0tbond-tpham27/odometry-kitbot-26.
 {
 const D = "img/sub/code/";
-PACKS[D + "v"] = D + "v.webp";                            // the volley travels as one file (kit.js unpacks it)
-const REPO = "https://github.com/n0tbond-tpham27/odometry-kitbot-26", GAME = "https://github.com/n0tbond-tpham27/scrimyard", PLAY = "https://n0tbond-tpham27.github.io/scrimyard/";
+const REPO = "https://github.com/n0tbond-tpham27/odometry-kitbot-26";
 const out = (href, words) => `<a href="${href}" target="_blank" rel="noopener">${words}</a>`;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, soft = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const put = (el, t) => { if (el._t !== t) el.textContent = el._t = t; }, move = (el, t) => { if (el._m !== t) el.style.transform = el._m = t; };
@@ -39,21 +37,28 @@ const ROUTE = (() => {
 })();
 const LONG = ROUTE[ROUTE.length - 1].s;
 const at = (s) => { let a = 0, b = ROUTE.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (ROUTE[m].s <= s) a = m; else b = m; } const p = ROUTE[a], q = ROUTE[b], t = clamp((s - p.s) / (q.s - p.s || 1), 0, 1), o = { i: a, bend: Math.abs(q.h - p.h) / (q.s - p.s || 1) }; for (const k in p) o[k] = mix(p[k], q[k], t); return o; };
-// Flywheel of one robot in rpm, 240 times a second, from 0.1 s before a volley to 0.4 s after it began.
-const RPM = [2066,2066,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2067,2002,2003,2004,2004,2006,2007,2008,2010,2011,2013,2014,2016,2018,2019,2021,2023,2024,1963,1965,1968,1972,1975,1978,1981,1984,1988,1991,1994,1998,2001,2004,2008,2011,2014,1953,1957,1960,1964,1967,1971,1975,1979,1982,1986,1990,1993,1997,2000,2004,2007,2010,1947,1951,1955,1960,1964,1969,1973,1977,1982,1986,1990,1995,1999,1998,1996,1995,1993,1992,1990,1989,1988,1986,1985,1983,1982,1980,1979,1978,1976,1975,1973,1972,1970,1969,1968,1966,1965,1963,1962,1960,1959,1957,1956,1955,1953];
 // AprilTags 26 and 25 of the 36h11 family, 8 x 8 squares, 1 = white.
 const TAG = { 26: "0000000000000110001111100101111001001110001101000001101000000000", 25: "0000000001101010011100100101100000110100000111000110101000000000" };
 const tag = (n) => `<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f6f6f4" d="M0 0h10v10H0z"/><path fill="#0b0b0c" d="${[...TAG[n]].map((b, i) => b === "0" ? `M${1 + i % 8} ${1 + (i >> 3)}h1.02v1.02h-1.02z` : "").join("")}"/></svg>`;
 
-const pic = (f, w, h, alt, cap, cls = "") => `<figure class="${cls}"><img src="${D}${f}.webp" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async"><figcaption>${cap}</figcaption></figure>`;
 
 const html = () => `
 <div class="top">
   <h2>Code</h2>
   <div class="say">
-    <p>Two projects. One is the code that tells a school robot where it is. The other is Scrimyard, a driving sim my team made for this season's FTC game.</p>
+    <p>This is our team's 2026 kitbot, running code I wrote with a partner for my Advanced Robotics class. Most of that code is about knowing where it is.</p>
   </div>
 </div>
+
+<section class="run">
+  <div class="film"><video muted loop playsinline preload="none" tabindex="-1" poster="${D}auto.webp" width="1600" height="900" aria-label="A robot with blue bumpers shoots yellow balls into a plywood hopper, drives off to the left, circles behind the hopper, comes back over a ramp, lines up and shoots again."></video><p class="clock" aria-hidden="true">0:00</p><button type="button" class="stop">Pause</button></div>
+  <div class="two">
+    <div><h3>Nobody is driving</h3></div>
+    <div><p class="say">An auto is the part of a match where the robot runs on its own. This one is called Center Left.</p>
+      <ol class="chapters">${CHAPTERS.map(([t, w]) => `<li><button type="button"><span>0:${String(Math.floor(t)).padStart(2, "0")}</span> ${w}</button></li>`).join("")}</ol>
+      <p class="cap">Filmed on 23 October 2026, no sound. The times count from the start of the auto.</p></div>
+  </div>
+</section>
 
 <section class="push" aria-labelledby="cd-push">
   <div class="floor">
@@ -71,12 +76,12 @@ const html = () => `
     <div><div class="days" role="group" aria-label="Which test">${TESTS.map((t, i) => `<button type="button" aria-pressed="${!i}">${t.day}</button>`).join("")}</div></div>
     <div><div class="which" role="group" aria-label="The number in the code"><span>The number in the code:</span><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button></div>
       <p class="sum" aria-live="off"></p></div>
-    <p class="cap">Push the robot. The solid one is where it is, the pale one is where the code thinks it is. The picture is our team's 2026 robot, standing in for the class one, which isn't photographed yet.</p>
+    <p class="cap">Push the robot. The solid one is where it is, the pale one is where the code thinks it is. The picture is the robot from the film.</p>
   </div>
   <div class="two">
     <div><h3 id="cd-push">2.84 m,<br>or 3.50 m</h3></div>
     <div class="say">
-      <p>The robot is a kitbot from my Advanced Robotics class. I worked on it with a partner, on top of the teacher's code, which could already drive, pick up balls and shoot them. We added the part that keeps track of where it is.</p>
+      <p>We started from the teacher's code, which could already drive, pick up balls and shoot them. We added the autos and the part that keeps track of where the robot is.</p>
       <p>On 23 September the robot was pushed along a tape measure. The tape said 2.84 m. The code said 3.50 m. On 19 October, after the fix, it was moved exactly 2.00 m and the code said 1.93 m. Those last 70 mm are the gap between the taped braces on the floor.</p>
       <p>An encoder counts turns of the wheel, and the code multiplies them by a distance. After a test, the new number is the old one x real / reported.</p>
       ${java(`double kEncoderDistanceCalibration = {k|1.15};
@@ -94,7 +99,7 @@ double kDistancePerRotationMeters =
       <div class="part a" data-at="0"><h3 data-at="0">One wheel has a sensor</h3>
         <p>Only the right side has an encoder. The left wheel is worked out. In a left turn the left wheel travels less, by the width between the wheels times the angle, and a gyro gives the angle.</p></div>
       <div class="part b"><h3 data-at=".56">Where it was told to go</h3>
-        <p>This is the path of an auto called Center Right, drawn from the file the robot reads: ten B&eacute;zier curves, <span class="long"></span> m. It starts with its back to the hopper, goes out along the trench, loops through the middle and comes back the same way. Top speed 0.8 m/s, and 0.45 in the trench on the way back.</p></div>
+        <p>This is the path of Center Right, which goes round the other side, drawn from the file the robot reads: ten B&eacute;zier curves, <span class="long"></span> m. It starts with its back to the hopper, goes out along the trench, loops through the middle and comes back the same way. Top speed 0.8 m/s, and 0.45 in the trench on the way back. In the film it still came back over the ramp.</p></div>
       ${java(`public double getLeftDistanceMeters() {
     double {h|headingChangeRadians} =
         getHeadingRotation2d().getRadians()
@@ -117,7 +122,7 @@ double kDistancePerRotationMeters =
     <div class="say"><p>Counting wheel turns builds up error over an auto, so there is also a camera, facing backwards. The hopper has two AprilTags on it, 14 inches apart.</p>
     <p>Before the auto starts, the code notes where both tags sit in the camera's picture. On the way back it steers until they sit there again.</p>
     <p class="said" aria-live="polite"></p>
-    <p><button type="button" class="go">Let it drive back</button></p></div></div>
+    <p><button type="button" class="go">Let it drive back</button> <button type="button" class="go see">See it in the film</button></p></div></div>
   <div><div class="cam" role="slider" tabindex="0" aria-label="Move the camera. Left and right arrows go sideways, up and down go closer and further." aria-valuemin="-0.6" aria-valuemax="0.6" aria-valuenow="0">
       <i class="was"></i><i class="was"></i><div class="tag">${tag(26)}</div><div class="tag">${tag(25)}</div></div>
     <p class="cap">Drag it. This is the upper part of the camera's picture, worked out from the numbers in the code: the lens (82&deg; x 56.2&deg;), the tag spacing and where the tags sat in our reference photo. Not camera footage. The real robot has to steer to get sideways.</p></div>
@@ -131,57 +136,7 @@ double kDistancePerRotationMeters =
   <div class="say last"><p>There are 102 tests that check the vision, the paths and the shuffle on a computer, with no robot.</p><p>${out(REPO, "The kitbot code on GitHub")}</p></div>
 </section>
 
-<section class="sim">
-  <div class="film"><video muted loop playsinline preload="none" poster="${D}loop.webp" width="1600" height="900" aria-label="Four copies of Chilicola v2 play a match in Scrimyard: they collect yellow balls, shoot them into the raised cells of the hive, and a cell tips over."></video><button type="button" class="stop">Pause</button></div>
-  <div class="two head"><h3 class="big">Scrimyard</h3>
-    <div class="say"><p>A free driving sim for FTC teams, made by my team, Lambda Robotics. You drive this season's game, BIOBUZZ, in the browser, on a laptop or a phone, with and against robots that drive themselves.</p>
-      <p class="links">${out(PLAY, "Play it")} ${out(GAME, "The code")}</p>
-      <p class="cap">Open beta since 22 December 2026. Unofficial: not affiliated with or endorsed by FIRST. The film is the game's own replay of one match between four Chilicola v2, all driven by the game.</p></div></div>
-</section>
-
-<section class="volley">
-  <div class="pin">
-    <div class="read"><h3>Four balls in a fifth of a second</h3>
-      <p>Every ball takes speed out of the flywheel. The motors win some of it back in the 71 ms before the next one.</p>
-      <div class="plot"><svg viewBox="0 0 500 170" preserveAspectRatio="none" aria-hidden="true"><path class="line"/><path class="done"/></svg><i class="now"></i><span class="hi">2,067 rpm</span><span class="lo">1,947</span></div>
-      <p class="cap"><output class="t"></output> The flywheel of the robot at the front, from the game's physics, 240 readings a second.</p></div>
-    <div class="shot"><canvas width="1280" height="720" role="img" aria-label="The robot at the right fires four yellow balls in a high arc into the raised red cell."></canvas></div>
-  </div>
-</section>
-
-<section class="steps two">
-  <div><h3>240 steps a second</h3>
-    <div class="say"><p>The physics runs in steps of 1/240 s. This ball leaves the robot at 5.5 m/s, so in the first step it moves 23 mm, about a third of its own width.</p>
-      <p>At 60 steps a second it would move 92 mm at a time, which is more than its width.</p>
-      <div class="which" role="group" aria-label="Steps a second"><button type="button" aria-pressed="true">240 a second</button><button type="button" aria-pressed="false">60 a second</button></div></div></div>
-  <div class="strobe"><img src="${D}s240.webp" width="1280" height="720" alt="One shot in the game, drawn once for every physics step: the balls overlap into a yellow tube." loading="lazy" decoding="async"><img class="b" src="${D}s60.webp" width="1280" height="720" alt="The same shot at 60 steps a second: separate balls with gaps between them." loading="lazy" decoding="async">
-    <p class="cap">One ball, drawn once per step, in the game's own picture.</p></div>
-</section>
-
-<section class="known two">
-  <h3>Measured, and guessed</h3>
-  <div class="lists">
-    <div><h4>From a source</h4><ul>
-      <li>The field, measured from the official CAD.</li>
-      <li>The hive balances like the field check says it must. Seven Pollen stay up. The eighth tips it.</li>
-      <li>How long a tip takes, about 3.5 to 4.5 s, fitted to filmed ones.</li>
-      <li>Motor speed and torque, from motor data.</li>
-    </ul></div>
-    <div><h4>An estimate, and marked as one</h4><ul>
-      <li>Grip of the wheels: 0.95.</li>
-      <li>Air drag: 0.47, the number for a smooth ball. This one has 26 holes.</li>
-      <li>Bounce: 0.64, borrowed from pickleball.</li>
-      <li>How much of the energy the flywheel loses ends up in the ball: 55%.</li>
-    </ul></div>
-    <p class="say">To match the film, the hive's pivot needed extra drag. Our notes on it say &ldquo;What causes the drag is unknown.&rdquo;</p>
-  </div>
-</section>
-
-<section class="stills">
-  ${pic("tip", 1600, 900, "Yellow balls pour out of the lowered red cell of the hive onto the field.", "A tip. Worth 20 points.", "wide")}
-  ${pic("replay", 1440, 810, "Scrimyard's replay screen from the driver station, with the score 258 to 252, thirty seconds left, and a timeline of shots and tips.", "The replay screen, from the driver station. The line of text is the game's own analysis of the match.")}
-</section>
-<p class="cap credit">Numbers for the kitbot are from the constants, comments and path files in ${out(REPO, "its repository")}; those for Scrimyard are from ${out(GAME + "/tree/main/docs", "its docs")} and from running it.</p>`;
+<p class="cap credit">Numbers for the kitbot are from the constants, comments and path files in ${out(REPO, "its repository")}.</p>`;
 
 /* ---------- push it along the tape ---------- */
 const push = (root, kit) => {
@@ -282,7 +237,7 @@ const view = (root, kit) => {
   }
   const wake = kit.loop(cam, (now, dt) => { if (!job) return false; const n = Math.hypot(right, back); if (n < .004) { right = back = 0; job = 0; draw(); return false; } const v = Math.min(.35, 1.5 * n), k = Math.max(0, 1 - v * dt / 1000 / n); right *= k; back *= k; draw(); return true; });
   const lim = () => { right = clamp(right, -.6, .6); back = clamp(back, -.35, 1.4); };
-  kit.on(el.querySelector(".go"), "click", () => { if (Math.hypot(right, back) < .05) { right = right < 0 ? .34 : -.3; back = .75; } if (kit.still) { right = back = 0; draw(); return; } job = 1; draw(); wake(); });
+  kit.on(el.querySelector(".go:not(.see)"), "click", () => { if (Math.hypot(right, back) < .05) { right = right < 0 ? .34 : -.3; back = .75; } if (kit.still) { right = back = 0; draw(); return; } job = 1; draw(); wake(); });
   kit.on(cam, "pointerdown", (e) => { if (e.pointerType === "mouse") e.preventDefault(); cam.setPointerCapture(e.pointerId); job = 0; drag = { x: e.clientX, y: e.clientY, right, back }; });
   kit.on(cam, "pointermove", (e) => { if (!drag) return; right = drag.right - (e.clientX - drag.x) / W * 1.6; back = drag.back - (e.pointerType === "mouse" ? (e.clientY - drag.y) / H * 1.8 : 0); lim(); draw(); });
   for (const t of ["pointerup", "pointercancel"]) kit.on(cam, t, () => { drag = null; });
@@ -299,24 +254,32 @@ const shake = (root, kit) => {
   kit.loop(bench, (now, dt) => { for (let left = dt / 1000; left > 0; left -= .02) { const h = Math.min(.02, left); t += h; const n = Math.floor(t / .35); if (t - n * .35 >= .22) continue; const out = n % 2 === 0, v = 8 * ((out ? 20 : 8) - x); x += h * (out ? clamp(v, 0, 120) : clamp(v, -120, 0)); } show(); return true; });
 }
 
-/* ---------- the sim ---------- */
+/* ---------- the film of the auto ---------- */
+// Chapters: when, in seconds after the auto starts (the film is cut to start there), and what happens.
+const CHAPTERS = [[0, "It shoots what it was loaded with"], [4.4, "Out through the trench"], [10, "A lap behind the hopper, for more balls"], [25.2, "Back over the ramp"], [28.6, "It squares itself up with the two tags"], [34.6, "It shoots again"], [37.4, "Second lap. It stops at the trench"]];
 const film = (root, kit) => {
-  const v = root.querySelector("video"), b = root.querySelector(".stop"); let off = kit.still, seen = false;
-  const go = () => { put(b, off ? "Play" : "Pause"); if (seen && !off) { if (!v.src) v.src = D + "loop.mp4"; v.play().catch(() => {}); } else v.pause(); };
-  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { root: kit.scroller, rootMargin: "30%" }); io.observe(v); kit.later(() => { io.disconnect(); v.pause(); v.removeAttribute("src"); v.load(); });
-  for (const x of [b, v]) kit.on(x, "click", () => { off = !off; go(); }); go();
+  const el = root.querySelector(".run"), v = el.querySelector("video"), b = el.querySelector(".stop"), clock = el.querySelector(".clock"), items = [...el.querySelectorAll(".chapters button")];
+  let off = kit.still, seen = false, now = -1;
+  const src = () => { if (!v.src) v.src = D + (Math.min(innerWidth, 1.78 * innerHeight) * Math.min(2, devicePixelRatio || 1) <= 1100 ? "auto-s.mp4" : "auto.mp4"); };
+  const go = () => { put(b, off ? "Play" : "Pause"); if (seen && !off) { src(); v.play().catch(() => {}); } else v.pause(); };
+  const tell = () => { const t = v.currentTime; put(clock, `0:${String(Math.floor(t)).padStart(2, "0")}`); let i = 0; while (i < CHAPTERS.length - 1 && t >= CHAPTERS[i + 1][0]) i++; if (i !== now) { now = i; items.forEach((x, j) => { if (j === i) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); }); } };
+  // Some hosts can't send a film from the middle. Then it is fetched whole, once, and jumps from memory.
+  const whole = async () => { const u = URL.createObjectURL(await (await fetch(v.src, { cache: "no-store" })).blob()); kit.later(() => URL.revokeObjectURL(u)); await new Promise((ok) => { v.addEventListener("loadedmetadata", ok, { once: true }); v.src = u; }); };
+  const jump = async (i) => {
+    const to = CHAPTERS[i][0]; src(); off = false; go();
+    try {
+      if (!v.readyState) await new Promise((ok, no) => { v.addEventListener("loadedmetadata", ok, { once: true }); v.addEventListener("error", no, { once: true }); });
+      if (!v.src.startsWith("blob:") && (!v.seekable.length || v.seekable.end(0) < to)) await whole();
+      v.currentTime = to; tell(); go();
+    } catch { /* it just plays on */ }
+  };
+  for (const x of [b, v]) kit.on(x, "click", () => { off = !off; go(); });
+  items.forEach((x, i) => kit.on(x, "click", () => { jump(i); const r = v.getBoundingClientRect(); if (r.top < -40 || r.top > innerHeight * .4) v.scrollIntoView({ block: "start", behavior: kit.still ? "instant" : "smooth" }); }));
+  kit.on(root.querySelector(".see"), "click", () => { v.scrollIntoView({ block: "start", behavior: "instant" }); seen = true; jump(4); v.focus({ preventScroll: true }); });
+  kit.on(v, "timeupdate", tell);
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { root: kit.scroller, rootMargin: "10%" }); io.observe(v); kit.later(() => { io.disconnect(); v.pause(); v.removeAttribute("src"); v.load(); });
+  tell(); go();
 }
-const volley = (root, kit) => {
-  const el = root.querySelector(".volley"), cv = el.querySelector("canvas"), seq = kit.frames(cv, Array.from({ length: 60 }, (_, i) => `${D}v${String(i).padStart(2, "0")}.webp`)), done = el.querySelector(".done"), now = el.querySelector(".now"), t = el.querySelector(".t"), plot = el.querySelector(".plot");
-  const d = RPM.map((r, i) => `${i ? "L" : "M"}${(i / (RPM.length - 1) * 500).toFixed(1)} ${(12 + (2070 - r) / 130 * 146).toFixed(1)}`).join(""); el.querySelector(".line").setAttribute("d", d); done.setAttribute("d", d);
-  let W = 0; const ro = new ResizeObserver(() => { W = plot.clientWidth; }); ro.observe(plot); kit.later(() => ro.disconnect());
-  kit.scrub(el, (p) => {
-    const s = p < .62 ? mix(-.1, .32, clamp((p - .03) / .59, 0, 1)) : mix(.32, .883, clamp((p - .62) / .33, 0, 1));   // seconds, slowest while it fires
-    seq.show((s + .1) * 60 / 59); const u = clamp((s + .1) / .5, 0, 1); done.style.clipPath = `inset(0 ${((1 - u) * 100).toFixed(2)}% 0 0)`; move(now, `translate3d(${u * W}px,0,0)`);
-    put(t, `${Math.max(0, Math.round(s * 1000))} ms.`);
-  });
-}
-const steps = (root, kit) => { const b = [...root.querySelectorAll(".steps button")], im = root.querySelector(".strobe .b"); b.forEach((x, i) => kit.on(x, "click", () => { b.forEach((y, j) => y.setAttribute("aria-pressed", i === j)); im.classList.toggle("on", !!i); })); }
 
-SUB.code = { html, mount(root, kit) { for (const f of [push, way, view, shake, film, volley, steps]) f(root, kit); } };
+SUB.code = { html, mount(root, kit) { for (const f of [film, push, way, view, shake]) f(root, kit); } };
 }

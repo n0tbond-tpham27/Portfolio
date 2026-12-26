@@ -1,6 +1,7 @@
 // The pictures in the menu and at the end of a page. cut: it has a clear ground; the others are whole photographs.
 const PICS = {
   code: { src: "img/ui/i-code.webp", w: 1600, h: 900 },
+  scrimyard: { src: "img/ui/i-scrimyard.webp", w: 1600, h: 900 },
   photos: { src: "img/ui/i-photos.webp", w: 1800, h: 1012 },
   robokids: { src: "img/ui/i-robokids.webp", w: 1600, h: 729, cut: 1 },
   keyboard: { src: "img/ui/i-keyboard.webp", w: 1600, h: 498, cut: 1 },

@@ -1,0 +1,67 @@
+/* Scrimyard: black for the game. */
+.sub-scrimyard { --dark: #0c0906; }
+.sub-scrimyard p { text-wrap: pretty; }
+.sub-scrimyard h3 { font-size: clamp(30px, 3.5vw, 66px); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+.sub-scrimyard h3.big { font-size: clamp(44px, 7vw, 136px); line-height: .98; letter-spacing: -.035em; margin-left: -.045em; }
+.sub-scrimyard .say { font-size: clamp(18px, 1.5vw, 27px); line-height: 1.46; max-width: 34em; }
+.sub-scrimyard .say p + p, .sub-scrimyard .read p + p { margin-top: .85em; }
+.sub-scrimyard a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } .sub-scrimyard a:hover { text-decoration-thickness: 2px; }
+.sub-scrimyard .cap { font-size: 1rem; line-height: 1.4; max-width: 46em; margin-top: 10px; }
+.sub-scrimyard .two, .sub-scrimyard .top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 4vw; }
+.sub-scrimyard button { min-height: 44px; }
+.sub-scrimyard [aria-pressed=true] { font-weight: 600; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.sub-scrimyard [aria-pressed]:hover { text-decoration: underline; text-underline-offset: 6px; }
+.sub-scrimyard img { -webkit-user-drag: none; }
+
+.sub-scrimyard h2 { margin-bottom: 0; }
+
+.sub-scrimyard .pin { position: sticky; top: 0; height: 100vh; height: 100dvh; padding-top: var(--bar); overflow: hidden; overflow: clip; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.sub-scrimyard .read { padding: clamp(24px, 3vw, 60px) 3vw 54px var(--edge); display: flex; flex-direction: column; min-height: 0; font-size: clamp(17px, 1.32vw, 25px); line-height: 1.45; }
+.sub-scrimyard .read h3 { margin-bottom: .5em; }
+.sub-scrimyard .volley { position: relative; height: 330vh; margin: 0 calc(var(--edge) * -1); background: var(--dark); color: #fff; }
+
+/* ---- the game ---- */
+.sub-scrimyard .sim, .sub-scrimyard .steps { background: var(--dark); color: #fff; margin: 0 calc(var(--edge) * -1); }
+.sub-scrimyard .sim { margin-top: calc(clamp(26px, 3.4vw, 64px) * -1); padding-bottom: clamp(70px, 8vw, 150px); }
+.sub-scrimyard .film { position: relative; } .sub-scrimyard video { display: block; width: 100%; height: auto; max-height: calc(100dvh - var(--bar)); aspect-ratio: 16 / 9; object-fit: cover; cursor: pointer; }
+.sub-scrimyard .stop { position: absolute; right: var(--edge); bottom: 46px; font-weight: 500; text-shadow: 0 0 10px #000, 0 0 2px #000; }
+.sub-scrimyard .head { padding: clamp(28px, 3vw, 60px) var(--edge) 0; }
+.sub-scrimyard .links { font-size: clamp(24px, 2.35vw, 46px); font-stretch: 88%; font-weight: 500; letter-spacing: -.02em; display: flex; gap: 1em; } .sub-scrimyard .links a { text-underline-offset: 6px; padding: 4px 0; }
+.sub-scrimyard .volley .pin { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } .sub-scrimyard .volley .read { justify-content: center; }
+.sub-scrimyard .shot { position: relative; } .sub-scrimyard .shot canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 76% 50%; }
+.sub-scrimyard .plot { position: relative; margin-top: 44px; height: clamp(120px, 17vh, 200px); } .sub-scrimyard .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sub-scrimyard .plot path { fill: none; stroke: rgb(255 255 255 / .34); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; } .sub-scrimyard .plot .done { stroke: #f4bd1c; stroke-width: 3; }
+.sub-scrimyard .plot .now { position: absolute; left: 0; top: -6px; bottom: -6px; width: 1px; background: #fff; will-change: transform; }
+.sub-scrimyard .plot span { position: absolute; font-size: 1rem; font-weight: 500; } .sub-scrimyard .plot .hi { left: 0; top: -22px; } .sub-scrimyard .plot .lo { left: 50%; bottom: -14px; }
+.sub-scrimyard .volley output { font-weight: 600; font-variant-numeric: tabular-nums; display: inline-block; min-width: 4.2em; } .sub-scrimyard .volley .cap { margin-top: 20px; }
+.sub-scrimyard .steps { padding: clamp(80px, 9vw, 170px) var(--edge) clamp(80px, 9vw, 170px); align-items: center; } .sub-scrimyard .steps h3 { margin-bottom: .6em; }
+.sub-scrimyard .strobe { position: relative; } .sub-scrimyard .strobe img { width: 100%; height: auto; } .sub-scrimyard .strobe .b { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .2s; } .sub-scrimyard .strobe .b.on { opacity: 1; }
+.sub-scrimyard .known { padding: clamp(80px, 9vw, 170px) 0 clamp(70px, 7vw, 130px); }
+.sub-scrimyard .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3vw; font-size: clamp(17px, 1.3vw, 24px); line-height: 1.42; } .sub-scrimyard h4 { font: inherit; font-weight: 600; margin-bottom: .7em; }
+.sub-scrimyard .lists ul { list-style: none; } .sub-scrimyard .lists li + li { margin-top: .7em; } .sub-scrimyard .lists > .say { grid-column: 1 / -1; margin-top: 2.2em; }
+.sub-scrimyard .stills { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw 3vw; margin: 0 calc(var(--edge) * -1); } .sub-scrimyard .stills img { width: 100%; height: auto; } .sub-scrimyard .stills figcaption { font-size: 1rem; margin-top: 10px; padding: 0 var(--edge) 0 0; max-width: 46em; }
+.sub-scrimyard .stills figure:first-child figcaption { padding-left: var(--edge); }
+.sub-scrimyard .credit { margin-top: clamp(60px, 6vw, 110px); }
+@media (max-width: 760px) {
+  .sub-scrimyard .two { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .sub-scrimyard .pin, .sub-scrimyard .volley .pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .sub-scrimyard .shot { order: -1; height: 46dvh; }
+  .sub-scrimyard .read { padding: 14px var(--edge) 44px; font-size: 16px; line-height: 1.38; } .sub-scrimyard .read h3 { font-size: 27px; margin-bottom: 6px; }
+  .sub-scrimyard .volley .read { display: block; padding-top: 18px; } .sub-scrimyard .volley .plot { height: 88px; margin-top: 34px; } .sub-scrimyard .volley .cap { margin-top: 16px; } .sub-scrimyard .volley .read h3 { margin-bottom: 10px; }
+  .sub-scrimyard .film { overflow: hidden; } .sub-scrimyard video { height: 62vw; }
+  .sub-scrimyard .stop { right: 14px; bottom: 6px; }
+  .sub-scrimyard .lists { grid-template-columns: 1fr; row-gap: 30px; } .sub-scrimyard .lists > .say { margin-top: 0; }
+  .sub-scrimyard .strobe { margin: 0 calc(var(--edge) * -1); } .sub-scrimyard .strobe .cap { margin-left: var(--edge); }
+  .sub-scrimyard .stills { grid-template-columns: 1fr; gap: 34px; } .sub-scrimyard .stills figcaption { padding: 0 var(--edge); }
+}
+@media (min-width: 761px) and (max-height: 760px) { .sub-scrimyard .read { font-size: 16px; padding-top: 18px; padding-bottom: 44px; } .sub-scrimyard .read h3 { font-size: 36px; } }
+@media (prefers-reduced-motion: reduce) { .sub-scrimyard .volley { height: 220vh; } }
+.sub-scrimyard .which { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5em; font-size: 1.15rem; margin-top: 1.2em; }
+
+/* ---- the teaser ---- */
+.sub-scrimyard .reel { background: var(--dark); color: #fff; margin: 0 calc(var(--edge) * -1); padding: 0 var(--edge) clamp(80px, 9vw, 170px); align-items: center; }
+.sub-scrimyard .reel h3 { margin-bottom: .6em; }
+.sub-scrimyard .links.small { flex-direction: column; gap: .1em; font-size: clamp(19px, 1.6vw, 30px); letter-spacing: -.01em; margin-top: 1.2em; } .sub-scrimyard .links.small a { align-self: flex-start; }
+.sub-scrimyard .tall { position: relative; justify-self: center; width: min(100%, calc((100dvh - var(--bar) - 110px) * 9 / 16)); }
+.sub-scrimyard .tall video { height: auto; aspect-ratio: 9 / 16; max-height: none; } .sub-scrimyard .tall .stop { right: 16px; bottom: 44px; }
+@media (max-width: 760px) { .sub-scrimyard .tall { width: 100%; } .sub-scrimyard .tall video { height: auto; } }

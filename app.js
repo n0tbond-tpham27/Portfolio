@@ -30,6 +30,12 @@ function picture(src, w, h, alt = "") {
 // The pictures of a thing: its sprite, and for Chilicola the turret standing on the taped square.
 function drawing(spr) {
   const box = document.createDocumentFragment();
+  if (spr.play) {                // a screen that is on: it runs under the picture, whose glass is clear
+    const v = document.createElement("video"), p = spr.play;
+    Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "none", poster: p.poster, width: p.w, height: p.h, className: "on" });
+    v.setAttribute("aria-hidden", "true"); v.dataset.src = p.src; v.style.cssText = p.css;
+    box.append(v);
+  }
   box.append(picture(spr.src, spr.w, spr.h, spr.alt));
   if (spr.on) {
     const img = picture(spr.on.src, spr.on.w, spr.on.h, spr.on.alt);
@@ -123,7 +129,7 @@ function layout() {
   bladeY = Math.round(Math.min(H * (phone ? 0.62 : 0.7), H - 150));
 
   // Where the tape rests for each thing, and how far the camera stands back so it fits.
-  const startZ = Math.min(1, (caseX - edge) / (520 * S));
+  const startZ = Math.min(1, (caseX - edge) / (608 * S));
   P0 = (caseX - edge) / (S * startZ);
   stops = [{ P: P0, z: startZ, by: bladeY, it: intro }];
   const headroom = phone ? 62 : 74, low = Math.round(Math.max(bladeY, Math.min(H * (phone ? 0.66 : 0.79), H - 170)));
@@ -342,6 +348,7 @@ function draw(speed, hit, still) {
   const from = pose.P - pose.cx / px - 40, to = pose.P + (W - pose.cx) / px + 40, spare = snap ? 0 : 250;
   show(nameTape, nameTape.el, from - spare < 660);
   for (const t of things) show(t, t.link, t.ready && t.x + t.w + 120 > from - spare && t.x - 60 < to + spare);
+  runScreens();
   for (const b of pieces) show(b, b.el, b.x + (b.w - b.left) / IMG > from - spare && b.x - b.left / IMG < Math.min(to + spare, pose.P + 300));
 
   const fast = snap ? smooth(2500, 6500, speed) : 0;
@@ -353,6 +360,18 @@ function draw(speed, hit, still) {
   if (readout._v !== mm) { readout._v = mm; readout.textContent = mm + " mm"; }
   set(readout, `translate3d(${caseX}px, ${Math.round(view.by + FLOOR.caseFront * S * pose.z + 9)}px, 0)`);
 }
+
+// Screens run only while they can be seen.
+const screens = things.map((t) => [t, t.link.querySelector("video")]).filter(([, v]) => v);
+function runScreens() {
+  for (const [t, v] of screens) {
+    const run = t.shown && !document.hidden && !reduced.matches && stage.style.visibility !== "hidden";
+    if (v._run === run) continue;
+    v._run = run;
+    if (run) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+  }
+}
+addEventListener("visibilitychange", runScreens);
 
 // Captions lie in front of the blade, under the left edge of their thing. The active one is
 // open; another one shows its name only if there is room for it.
@@ -522,7 +541,7 @@ allBtn.addEventListener("click", () => {
 });
 
 // On a narrow screen the tape is cut into rows, all at one scale.
-const CUTS = [[0, 1100], [1100, 2020], [2020, 3200], [3200, 3790], [3790, 5000]];
+const CUTS = [[0, 1010], [1010, 1900], [1900, 2840], [2840, 4040], [4040, 4580], [4580, 5840], [5840, TAPE_END]];
 function buildRows() {
   const box = document.createDocumentFragment();
   const k = (W - 2 * edge) / 1300, i = k / IMG;
@@ -548,7 +567,7 @@ function buildRows() {
     }
     const cut = document.createElement("div"); cut.className = "cut"; cut.setAttribute("aria-hidden", "true");
     const lead = n === 0 ? edge : edge / 2;
-    cut.style.cssText = `left:${edge - lead}px;width:${Math.min(W - edge + lead, (b - a) * k + lead + (n === 4 ? 0 : edge / 2))}px;top:${line - 30}px;height:60px`;
+    cut.style.cssText = `left:${edge - lead}px;width:${Math.min(W - edge + lead, (b - a) * k + lead + (n === CUTS.length - 1 ? 0 : edge / 2))}px;top:${line - 30}px;height:60px`;
     for (const p of pieces) {
       const x = lead + (p.x - a) * k - p.left * i;
       if (x > W || x + p.w * i < 0) continue;
@@ -557,7 +576,7 @@ function buildRows() {
       cut.append(img);
     }
     row.append(cut);
-    if (n === 4) {
+    if (n === CUTS.length - 1) {
       const c = FLOOR.case, img = picture(c.src, c.w, c.h);
       img.style.cssText = `position:absolute;left:${edge + (b - a) * k - c.mouthX * i}px;top:${line - c.axis * i}px;width:${c.w * i}px;height:${c.h * i}px`;
       row.append(img);
@@ -678,6 +697,7 @@ function cover() {
   clearTimeout(hideStage);
   hideStage = setTimeout(() => {
     if (PAGES[route] && !document.body.classList.contains("menued")) stage.style.visibility = rows.style.visibility = "hidden";
+    runScreens();
   }, 480);
 }
 function uncover() {
@@ -781,7 +801,7 @@ function pullStrip(thing, before) {
 let ready = false;
 history.scrollRestoration = "manual";
 
-const decoded = (t) => Promise.all([...t.link.children].map((i) => i.decode().catch(() => {})));
+const decoded = (t) => Promise.all([...t.link.children].map((i) => i.decode ? i.decode().catch(() => {}) : 0));
 
 async function start() {
   stage.classList.add("loading");
