@@ -1,6 +1,6 @@
 // FRC Team 10951.
 {
-// The robot as live CAD: run work/cad/frc.py on the Onshape export, which writes site/models/frc.json, then set this to true.
+// The robot as live CAD: run work/cad/frc.py on the Onshape export, which writes site/models/frc.webp, then set this to true.
 const LIVE = true;
 const D = "img/sub/frc/";
 const pic = (f, w, h, alt) => `<img src="${D}${f}.webp" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;

@@ -6,34 +6,34 @@ const INTRO = "I'm a high-school senior in Ho Chi Minh City, going into mechanic
 // x = where the object's left edge lies on the tape, in mm. w = its width in mm.
 // hold = mm of tape it rests for longer (optional). page = which project page it opens. size and line are what the caption says.
 const THINGS = [
-  { id: "code", x: 410, w: 190, hold: 120, page: "code", name: "Code",
+  { id: "code", x: 480, w: 190, hold: 120, page: "code", name: "Code",
     size: "70 mm from brace to brace", line: "Over 2 m, my robot's code was off by the gap between them. That was after the first fix." },
-  { id: "scrimyard", x: 820, w: 160, page: "scrimyard", name: "Scrimyard",
+  { id: "scrimyard", x: 835, w: 160, page: "scrimyard", name: "Scrimyard",
     size: "The phone: 160 x 75 mm", line: "The driving sim my team made, playing on a phone. The phone is a render, the game isn't." },
-  { id: "pollen", x: 1030, w: 71, page: "chilicola", name: "Pollen",
+  { id: "pollen", x: 1120, w: 71, page: "chilicola", name: "Pollen",
     size: "71 mm (2.8 in) across", line: "The game ball our FTC robot shoots." },
-  { id: "fuel", x: 1155, w: 150, page: "frc", name: "Fuel",
+  { id: "fuel", x: 1316, w: 150, page: "frc", name: "Fuel",
     size: "150 mm (5.91 in) across", line: "The game ball our 2026 FRC robot shoots. A render from FIRST's CAD." },
-  { id: "photos", x: 1370, w: 239, page: "photos", name: "Photographs",
+  { id: "photos", x: 1600, w: 239, page: "photos", name: "Photographs",
     size: "Prints, 152 x 102 mm", line: "Two of mine. More on Instagram, @4p3rture." },
-  { id: "links", x: 1662, w: 193, page: "arm", name: "Broken links",
+  { id: "links", x: 1970, w: 193, page: "arm", name: "Broken links",
     size: "About 160 mm long", line: "Two arm links, cracked at the servo mount." },
-  { id: "keyboard", x: 1932, w: 326, page: "keyboard", name: "Split keyboard",
+  { id: "keyboard", x: 2300, w: 326, page: "keyboard", name: "Split keyboard",
     size: "Two halves, about 133 x 90 mm each", line: "Wireless Corne. A render from the open files. Mine isn't photographed yet." },
-  { id: "thinkpad", x: 2362, w: 336.6, page: "thinkpad", name: "ThinkPads",
+  { id: "thinkpad", x: 2765, w: 336.6, page: "thinkpad", name: "ThinkPads",
     size: "Outline: the T480, 336.6 x 232.5 mm", line: "Three old ones, rebuilt. This X230 isn't mine, but mine has that keyboard too." },
-  { id: "arm", x: 2862, w: 429, page: "arm", name: "Robot arm",
+  { id: "arm", x: 3245, w: 429, page: "arm", name: "Robot arm",
     size: "About 430 mm across, as posed", line: "An SO-101 with one added joint. This render is the standard SO-101." },
-  { id: "vest", x: 3442, w: 450, page: "vest", name: "Haptic navigation vest",
+  { id: "vest", x: 3820, w: 450, page: "vest", name: "Haptic navigation vest",
     size: "Outline: about 450 x 500 mm, not measured yet", line: "Vibration motors that warn about obstacles. This vest isn't mine. Mine isn't photographed yet." },
-  { id: "chilicola", x: 4062, w: 457, page: "chilicola", name: "Chilicola v2",
+  { id: "chilicola", x: 4420, w: 457, page: "chilicola", name: "Chilicola v2",
     size: "Taped square, 457 mm (18 in) a side", line: "The whole robot, in the 18 in square it has to fit." },
-  { id: "frc", x: 4602, w: 1180, page: "frc", name: "FRC 10951 robot",
+  { id: "frc", x: 5030, w: 1180, page: "frc", name: "FRC 10951 robot",
     size: "Bumpers about 855 mm a side", line: "Our 2026 robot, built for REBUILT." },
-  { id: "concept", x: 5922, w: 902, page: "concept", name: "Concept robot",
+  { id: "concept", x: 6365, w: 902, page: "concept", name: "Concept robot",
     size: "902 x 1,031 mm, 551 mm tall", line: "The one we didn't build. It never got past CAD." }
 ];
-const TAPE_END = 6960;
+const TAPE_END = 7405;
 
 // Project pages, in the order they lie along the tape. "Next" follows this order.
 // photos: rows of [picture, caption]; the first row is the opening picture.
@@ -166,7 +166,7 @@ const SPRITES = {
   frc: {"src": "img/frc.webp", "w": 1500, "h": 1295, "ppm": 1.035, "left": 134, "ground": 1045, "alt": "FRC Team 10951 robot, 2026, with blue bumpers numbered 10951, a clear plastic hopper and an orange signal light."}
 };
 const FLOOR = {
-  carpet: {"src": "img/carpet.webp", "w": 2048, "h": 1400},
+  carpet: {"src": "img/carpet.avif", "plain": "img/carpet.webp", "w": 2048, "h": 1400},
   light: {"src": "img/light.webp"},
   blade: [
     {"src": "img/blade-0.webp", "w": 3200, "h": 120, "x": 0, "left": 0, "axis": 59.0},
@@ -176,6 +176,7 @@ const FLOOR = {
     {"src": "img/blade-4.webp", "w": 3200, "h": 120, "x": 4000, "left": 0, "axis": 59.0},
     {"src": "img/blade-5.webp", "w": 3200, "h": 120, "x": 5000, "left": 0, "axis": 59.0},
     {"src": "img/blade-6.webp", "w": 3200, "h": 120, "x": 6000, "left": 0, "axis": 59.0},
+    {"src": "img/blade-7.webp", "w": 3200, "h": 120, "x": 7000, "left": 0, "axis": 59.0},
     {"src": "img/tape-hook.webp", "w": 112, "h": 120, "x": 0, "left": 25.6, "axis": 59.0}
   ],
   bladeBlur: {"src": "img/blade-blur.webp", "w": 3200, "h": 120, "axis": 59.0},

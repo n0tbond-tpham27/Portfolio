@@ -8,34 +8,15 @@
 <meta name="description" content="Things Bond Pham has built, laid beside a tape measure at true size.">
 <meta name="theme-color" content="#55585b">
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@87..100,400..600&family=JetBrains+Mono&family=National+Park:wght@500&display=swap">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/tape-case.webp" as="image" fetchpriority="high">
+<link rel="preload" href="img/tape-hook.webp" as="image" fetchpriority="high">
+<link rel="preload" href="img/blade-0.webp" as="image" fetchpriority="high">
+<script>/* The floor and the name are the big ones, so they are asked for before anything else. A link straight to a page doesn't need them first. */
+var FIRST = {}; if (/^#?(floor)?$/.test(location.hash)) for (const u of ["img/carpet.avif", "img/outline-name.webp"]) { FIRST[u] = fetch(u, { priority: "low" }); FIRST[u].catch(() => {}); }</script>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="pages/code.css">
-<link rel="stylesheet" href="pages/scrimyard.css">
-<link rel="stylesheet" href="pages/photos.css">
-<link rel="stylesheet" href="pages/keyboard.css">
-<link rel="stylesheet" href="pages/thinkpad.css">
-<link rel="stylesheet" href="pages/arm.css">
-<link rel="stylesheet" href="pages/vest.css">
-<link rel="stylesheet" href="pages/chilicola.css">
-<link rel="stylesheet" href="pages/frc.css">
-<link rel="stylesheet" href="pages/robokids.css">
-<link rel="stylesheet" href="pages/concept.css">
 <script src="content.js" defer></script>
 <script src="pages/kit.js" defer></script>
-<script src="pages/code.js" defer></script>
-<script src="pages/scrimyard.js" defer></script>
-<script src="pages/photos.js" defer></script>
-<script src="pages/keyboard.js" defer></script>
-<script src="pages/thinkpad.js" defer></script>
-<script src="pages/arm.js" defer></script>
-<script src="pages/vest.js" defer></script>
-<script src="pages/chilicola.js" defer></script>
-<script src="pages/frc.js" defer></script>
-<script src="pages/robokids.js" defer></script>
-<script src="pages/concept.js" defer></script>
 <script src="vendor/gsap.min.js" defer></script>
 <script src="menu.js" defer></script>
 <script src="app.js" defer></script>
@@ -44,7 +25,7 @@
 
 <!-- The page is tall; #track gives it its height. The stage stays put while you scroll. -->
 <div id="track">
-  <main id="stage" aria-label="Projects along a tape measure">
+  <main id="stage" class="loading" aria-label="Projects along a tape measure">
 
     <div class="carpet" id="carpetFar"></div>
     <div class="carpet" id="carpetNear"></div>

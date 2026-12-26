@@ -21,24 +21,26 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t
 
 /* ---------- build the floor ---------- */
 
-function picture(src, w, h, alt = "") {
+// later: the picture is only asked for when fetchIn() gets to it.
+function picture(src, w, h, alt = "", later = false) {
   const img = new Image(w, h);
-  img.src = src; img.alt = alt; img.draggable = false; img.decoding = "async";
+  if (later) { img.dataset.src = src; img.fetchPriority = "low"; } else img.src = src;
+  img.alt = alt; img.draggable = false; img.decoding = "async";
   return img;
 }
 
 // The pictures of a thing: its sprite, and for Chilicola the turret standing on the taped square.
-function drawing(spr) {
+function drawing(spr, later) {
   const box = document.createDocumentFragment();
   if (spr.play) {                // a screen that is on: it runs under the picture, whose glass is clear
     const v = document.createElement("video"), p = spr.play;
-    Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "none", poster: p.poster, width: p.w, height: p.h, className: "on" });
-    v.setAttribute("aria-hidden", "true"); v.dataset.src = p.src; v.style.cssText = p.css;
+    Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "none", width: p.w, height: p.h, className: "on" });
+    v.setAttribute("aria-hidden", "true"); v.dataset.src = p.src; v.dataset.poster = p.poster; if (!later) v.poster = p.poster; v.style.cssText = p.css;
     box.append(v);
   }
-  box.append(picture(spr.src, spr.w, spr.h, spr.alt));
+  box.append(picture(spr.src, spr.w, spr.h, spr.alt, later));
   if (spr.on) {
-    const img = picture(spr.on.src, spr.on.w, spr.on.h, spr.on.alt);
+    const img = picture(spr.on.src, spr.on.w, spr.on.h, spr.on.alt, later);
     img.className = "on"; img.style.cssText = spr.on.css;
     box.append(img);
   }
@@ -54,14 +56,14 @@ function sizeTo(el, spr, scale) {
 // The name in masking tape, stuck to the carpet behind the start of the blade. Only decoration.
 const nameTape = { ...FLOOR.name, el: document.createElement("div"), shown: false };
 nameTape.el.className = "piece name off";
-nameTape.el.append(picture(nameTape.src, nameTape.w, nameTape.h));
+nameTape.el.append(picture(nameTape.src, nameTape.w, nameTape.h, "", true));
 slide.append(nameTape.el);
 
 const things = THINGS.map((t) => {
   const spr = SPRITES[t.id];
   const link = document.createElement("a");
   link.className = "thing off"; link.href = "#" + t.page; link.tabIndex = -1; link.draggable = false;
-  link.append(drawing(spr));
+  link.append(drawing(spr, true));
   slide.append(link);
 
   const cap = document.createElement("div");
@@ -94,9 +96,9 @@ captionsBox.prepend(intro.cap);
 const pieces = FLOOR.blade.map((b) => {
   const el = document.createElement("div");
   el.className = "piece off";
-  el.append(picture(b.src, b.w, b.h));
+  el.append(picture(b.src, b.w, b.h, "", b.x > 0));
   bladeBox.append(el);
-  return { ...b, el, shown: false };
+  return { ...b, el, shown: false, ready: !b.x };
 });
 caseBox.append(picture(FLOOR.case.src, FLOOR.case.w, FLOOR.case.h));
 
@@ -109,8 +111,6 @@ function addBlur(spr, parent, cls) {
   parent.append(el);
   blurs.push({ el, spr });
 }
-near.style.backgroundImage = far.style.backgroundImage = `url(${FLOOR.carpet.src})`;
-if (FLOOR.light) $("light").style.backgroundImage = `url(${FLOOR.light.src})`;
 addBlur(FLOOR.bladeBlur, bladeBox, "blur");
 
 /* ---------- measurements, taken only on load and resize ---------- */
@@ -129,7 +129,8 @@ function layout() {
   bladeY = Math.round(Math.min(H * (phone ? 0.62 : 0.7), H - 150));
 
   // Where the tape rests for each thing, and how far the camera stands back so it fits.
-  const startZ = Math.min(1, (caseX - edge) / (608 * S));
+  // On every screen the first 690 mm are out, so the opening is always the same picture.
+  const startZ = Math.min(1.3, (caseX - edge) / (690 * S));
   P0 = (caseX - edge) / (S * startZ);
   stops = [{ P: P0, z: startZ, by: bladeY, it: intro }];
   const headroom = phone ? 62 : 74, low = Math.round(Math.max(bladeY, Math.min(H * (phone ? 0.66 : 0.79), H - 170)));
@@ -177,7 +178,7 @@ function layout() {
   }
   // The name fills the bare floor between the menu and the first things, smaller on low screens.
   const nameTall = 160, room = (bladeY - 60) / S, clear = 146;   // mm on screen: letters, floor above the blade, first things
-  const nq = clamp((room - clear) / (nameTall + 12), 0.3, 1);
+  const nq = clamp((room / Math.max(1, startZ) - clear) / (nameTall + 12), 0.3, phone ? (W - 2 * edge) / (627 * S * startZ) : 1);
   const up = Math.min((room / startZ + clear) / 2 - (nameTall * nq) / 2, room - nameTall * nq) + 12 * nq;
   sizeTo(nameTape.el, nameTape, k * nq);
   nameTape.el.style.transform = `translate3d(${6 * S - nameTape.left * k * nq}px, ${-up * S - nameTape.ground * k * nq}px, 0)`;
@@ -349,7 +350,7 @@ function draw(speed, hit, still) {
   show(nameTape, nameTape.el, from - spare < 660);
   for (const t of things) show(t, t.link, t.ready && t.x + t.w + 120 > from - spare && t.x - 60 < to + spare);
   runScreens();
-  for (const b of pieces) show(b, b.el, b.x + (b.w - b.left) / IMG > from - spare && b.x - b.left / IMG < Math.min(to + spare, pose.P + 300));
+  for (const b of pieces) show(b, b.el, b.ready && b.x + (b.w - b.left) / IMG > from - spare && b.x - b.left / IMG < Math.min(to + spare, pose.P + 300));
 
   const fast = snap ? smooth(2500, 6500, speed) : 0;
   for (const b of blurs) if (b.o !== fast) { b.o = fast; b.el.style.opacity = fast; }
@@ -541,11 +542,11 @@ allBtn.addEventListener("click", () => {
 });
 
 // On a narrow screen the tape is cut into rows, all at one scale.
-const CUTS = [[0, 1010], [1010, 1900], [1900, 2840], [2840, 4040], [4040, 4580], [4580, 5840], [5840, TAPE_END]];
+const CUTS = [[0, 1050], [1050, 1900], [1900, 2700], [2700, 3750], [3750, 4970], [4970, 6260], [6260, TAPE_END]];
 function buildRows() {
   const box = document.createDocumentFragment();
   const k = (W - 2 * edge) / 1300, i = k / IMG;
-  rows.style.backgroundImage = `url(${FLOOR.carpet.src})`;
+  rows.style.backgroundImage = "var(--rug, none)";
   rows.style.backgroundSize = `${FLOOR.carpet.w * i * 1.6}px auto`;
   box.append(document.querySelector("#stage .bar").cloneNode(true));
   const back = document.createElement("button");
@@ -633,7 +634,7 @@ function floorPatch(name) {
   const h = Math.round(Math.max(t.high * px + 110, H * (W <= 760 ? 0.3 : 0.5)));
   const x = stripLeft(t) - (W <= 760 ? 0 : edge) - t.spr.left * k, y = (h + t.high * px) / 2 - t.up * px;
   const inner = document.createElement("div"); inner.append(drawing(t.spr));
-  return `<figure class="hero"><div class="patch" style="height:${h}px;background:url(${c.src}) 0 0/${c.w * px / IMG}px auto">
+  return `<figure class="hero"><div class="patch" style="height:${h}px;background:var(--rug) 0 0/${c.w * px / IMG}px auto">
     <div class="thing" style="width:${t.spr.w * k}px;height:${t.spr.h * k}px;left:${x}px;top:${y}px">${inner.innerHTML}</div>
   </div><figcaption>${PAGES[name].patch}</figcaption></figure>`;
 }
@@ -659,12 +660,22 @@ const plain = {
   contact: ["Contact", () => `<div class="plain"><h2>Contact</h2><div class="prose"><p>${instagram}</p><p>${photoInstagram}</p><p>Ho Chi Minh City</p></div></div>`]
 };
 
+// Each page's own script and styles come when they are first wanted, or once the tape is in.
+const asked = new Map(), lost = new Set();
+const need = (name) => {
+  if (SUB[name] || lost.has(name)) return Promise.resolve();
+  if (!asked.has(name)) asked.set(name, Promise.all([["link", { rel: "stylesheet", href: `pages/${name}.css` }], ["script", { src: `pages/${name}.js` }]].map(([tag, what]) => new Promise((ok, no) => {
+    document.head.append(Object.assign(document.createElement(tag), what, { onload: ok, onerror: no }));
+  }))).catch(() => { lost.add(name); }));
+  return asked.get(name);
+};
 const ALIAS = { links: "arm", pollen: "chilicola", fuel: "frc" };
 let hideStage = 0;
 function readRoute() {
   let name = location.hash.slice(1);
   name = ALIAS[name] || name;
   const next = PAGES[name] || plain[name] ? name : "";
+  if (PAGES[next] && !SUB[next] && !lost.has(next)) { need(next).then(readRoute); return; }   // it comes back here with the page's own file
   if (next === route) { openedFrom = null; return; }
   const was = route; route = next;
   if (next) openSheet(next, was); else if (was) closeSheet();
@@ -784,10 +795,13 @@ const STRIP = () => (W <= 760 ? 0.38 : 0.46);           // px per mm
 function pullStrip(thing, before) {
   const run = strip.querySelector(".run"), reel = strip.querySelector(".reel"), scale = STRIP(), k = scale / IMG, c = FLOOR.case;
   const at = (t) => `translate3d(${Math.round(-Math.min(t.x, TAPE_END - W / scale) * scale)}px, 0, 0)`;   // there is tape left until the end of the page
-  if (!run.childElementCount) { for (const p of pieces) run.append(picture(p.src, p.w, p.h)); reel.append(picture(c.src, c.w, c.h)); }
+  if (!run.childElementCount) { for (const p of pieces) run.append(picture(p.src, p.w, p.h, "", true)); reel.append(picture(c.src, c.w, c.h)); }
   pieces.forEach((p, i) => {
     run.children[i].style.cssText = `width:${p.w * k}px;height:${p.h * k}px;left:${p.x * scale - p.left * k}px;top:${-p.axis * k}px`;
   });
+  // Only the metres that can be seen.
+  const seen = Math.min(thing.x, TAPE_END - W / scale);
+  pieces.forEach((p, i) => { const im = run.children[i]; if (im.dataset.src && p.x < seen + W / scale + 100 && p.x + p.w / IMG > seen - 100) { im.src = im.dataset.src; delete im.dataset.src; } });
   reel.firstChild.style.cssText = `width:${c.w * k}px;height:${c.h * k}px;left:${-c.mouthX * k}px;top:${-c.axis * k}px`;
   Shell.reel = { from: 22, to: W - (c.w - c.mouthX) * k - edge * .4, inside: (c.bladeEndX - c.mouthX) * k };
   Shell.progress(true);
@@ -801,24 +815,68 @@ function pullStrip(thing, before) {
 let ready = false;
 history.scrollRestoration = "manual";
 
-const decoded = (t) => Promise.all([...t.link.children].map((i) => i.decode ? i.decode().catch(() => {}) : 0));
+// Ask for the pictures inside an element, and wait until they can be drawn without a hitch.
+const fetchIn = (root) => Promise.all([...root.querySelectorAll("img, video")].map((el) => {
+  if (el.tagName === "VIDEO") { const still = new Image(); still.src = el.dataset.poster; return still.decode().catch(() => {}).then(() => { el.poster = el.dataset.poster; }); }
+  if (el.dataset.src) { el.src = el.dataset.src; delete el.dataset.src; }
+  return el.decode().catch(() => {});
+}));
+
+// One of the big ones, counted while it arrives. Gives an address that can be drawn at once.
+async function download(src, plain, got) {
+  const drawn = async (url) => { const i = new Image(); i.src = url; await i.decode(); return url; };
+  try {
+    const r = await (window.FIRST?.[src] || fetch(src)); if (!r.ok) throw r.status;
+    const all = +r.headers.get("content-length"), reader = r.body.getReader(), parts = []; let n = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); n += value.length; if (all) got(Math.min(1, n / all)); }
+    return await drawn(URL.createObjectURL(new Blob(parts, { type: "image/" + src.split(".").pop() })));
+  } catch { return drawn(src).catch(() => plain); }
+}
 
 async function start() {
   stage.classList.add("loading");
-  const load = (src) => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); };
-  await Promise.all([document.fonts.ready, load(FLOOR.carpet.src), load(FLOOR.case.src), load(FLOOR.name.src),
-    ...pieces.slice(0, 3).map((b) => b.el.firstChild.decode().catch(() => {}))]);
+  layout(); P = target = 0; scrollTo(0, 0); draw(0, 0, true);
+  // A link straight to a page: the paper needn't wait for the floor under it.
+  if (PAGES[ALIAS[location.hash.slice(1)] || location.hash.slice(1)]) readRoute();
+
+  // What the first screen is made of, with about how many kB each is.
+  const soon = things.filter((t) => t.x < P0 + (W - caseX) / (S * stops[0].z) + 40);
+  const share = [], bring = (kb, job) => { const s = { kb, q: 0 }; share.push(s); const p = job((q) => { s.q = q; pull(); }); return p.then((v) => { s.q = 1; pull(); return v; }); };
+  let shown = false, typed = false;
+  const pull = () => { if (!shown || ready || route) return; target = P0 * share.reduce((n, s) => n + s.kb * s.q, 0) / share.reduce((n, s) => n + s.kb, 0); stiff = 11; wake(); };
+  const all = Promise.all([
+    bring(390, (got) => download(FLOOR.carpet.src, FLOOR.carpet.plain, got)).then((url) => { document.documentElement.style.setProperty("--rug", `url(${url})`); near.style.backgroundImage = far.style.backgroundImage = "var(--rug)"; }),
+    bring(168, (got) => download(FLOOR.name.src, FLOOR.name.src, got)).then((url) => { const im = nameTape.el.firstChild; delete im.dataset.src; im.src = url; return im.decode().catch(() => {}); }),
+    bring(27, () => { const i = new Image(); i.src = FLOOR.light.src; return i.decode().catch(() => {}); }).then(() => { $("light").style.backgroundImage = `url(${FLOOR.light.src})`; }),
+    ...soon.map((t) => bring(50, () => fetchIn(t.link)).then(() => { t.ready = true; })),
+    bring(60, () => document.fonts.load('600 20px "Mona Sans"').catch(() => {})).then(() => { typed = true; stage.classList.add("typed"); })
+  ]);
+  let done = false; all.then(() => { done = true; });
+  await fetchIn(caseBox);
+  if (!done) stage.classList.add("tape");
+  await Promise.all(pieces.filter((b) => b.ready).map((b) => fetchIn(b.el)));
+  if (!done) {                   // nothing to show if it is all here already
+    shown = true; pull();
+    await all;
+    if (!route && !reduced.matches) { target = P0; stiff = 14; wake(); for (const t0 = performance.now(); P0 - P > 1.5 && performance.now() - t0 < 900 && !route;) await new Promise(requestAnimationFrame); }
+  }
   layout();
-  P = target = P0; scrollTo(0, 0);
-  const early = things.filter((t) => t.x < P0 + 200);
-  await Promise.all(early.map((t) => decoded(t).then(() => { t.ready = true; })));
-  ready = true;
-  stage.classList.remove("loading");
+  if (!route) { P = target = P0; V = 0; scrollTo(0, 0); }
+  stiff = 24; ready = true;
+  stage.classList.add("fresh"); stage.classList.remove("loading", "tape", "typed"); setTimeout(() => stage.classList.remove("fresh"), 700);
   draw(0, 0, true);
   readRoute();
-  // The rest is decoded one at a time, so it is ready before it slides in.
-  for (const t of things) if (!t.ready) { await decoded(t); t.ready = true; wake(); }
-  for (const b of blurs) await load(b.spr.src);
+  theRest();
+}
+
+// Everything further along the tape, whatever is nearest first, a few at a time. Then the pages' files and the menu's pictures.
+async function theRest() {
+  const left = new Set([...things, ...pieces].filter((o) => !o.ready)), view = W / S;
+  const away = (o) => { const a = o.x, b = o.x + (o.link ? o.w : 1000); return Math.max(a - P - view * .3, P - view - b, 0) + (a < P - view ? 400 : 0); };
+  const one = async () => { while (left.size) { const o = [...left].reduce((m, n) => (away(n) < away(m) ? n : m)); left.delete(o); await fetchIn(o.link || o.el); o.ready = true; wake(); } };
+  await Promise.all([one(), one(), one(), one()]);
+  for (const name of Object.keys(PAGES)) await need(name);
+  dispatchEvent(new Event("tapein"));
 }
 start().then(() => setTimeout(() => {
   if (!route && !snap && !wide && scrollY < 2 && !reduced.matches) tween("slip", 0, 7, 420, (v) => { slip = v; }, (q) => q * q);

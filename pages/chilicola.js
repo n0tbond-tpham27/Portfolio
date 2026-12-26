@@ -1,6 +1,6 @@
 // Chilicola v2, the robot of Lambda Robotics.
 // The whole robot appears in ROBOT and LIVE below and nowhere else: swap a file or its size here. work/cad/README.md says how the pictures and models are made.
-// The turret is live 3D from the team's CAD: models/chilicola-turret.json, made by work/cad/turret.py, shown by cad.js.
+// The turret is live 3D from the team's CAD: models/chilicola-turret.webp, made by work/cad/turret.py, shown by cad.js.
 {
   const LIVE = "chilicola";
   const D = "img/sub/chilicola/";
@@ -71,16 +71,23 @@
     </div>
   </section>
 
+  <section class="reel">
+    <div class="film"><video muted loop playsinline preload="none" poster="${D}film.webp" width="1600" height="900" aria-label="Render film of Chilicola v1: the robot in a dark studio, close views of the intake, camera and gears, then it comes apart, turns to a wireframe and to dots, and ends on the Lambda Robotics name."></video><p class="which">Chilicola v1</p><button type="button" class="stop">Pause</button></div>
+    <div class="under"><h3>The v1 film</h3>
+      <div><p>We made this for Instagram, in Blender, from the CAD. The robot in it is Chilicola v1. The rest of this page is v2, unless it's marked.</p>
+        <p>32 seconds, no sound here. <a href="https://www.instagram.com/lambdarobotics_vn/" target="_blank" rel="noopener">@lambdarobotics_vn on Instagram</a></p></div></div>
+  </section>
+
   <section class="words dark">
     <h3>Pollen goes in at the front</h3>
     <p>The game is BIOBUZZ and the ball is called Pollen: hollow yellow plastic with holes, 71 mm (2.8 in) across.</p>
     <p>The row of rollers has five slanted wheels on each side and three plain ones in the middle. The slanted ones pull the ball in and push it sideways at the same time, so it arrives at the centre wherever it started.</p>
   </section>
   <section class="intake" aria-label="A Pollen ball rolls into the intake as you scroll">
-    <div class="hold"><canvas width="1280" height="720" role="img" aria-label="Render: a yellow ball with holes rolls up to the front of the robot and is pulled in under the rollers."></canvas></div>
+    <div class="hold"><p class="which">Chilicola v1</p><canvas width="1280" height="720" role="img" aria-label="Render of v1: a yellow ball with holes rolls up to the front of the robot and is pulled in under the rollers."></canvas></div>
   </section>
   <section class="words dark last">
-    <p>This clip is an older render. The robot has changed since then, most of all the turret, but the intake wheels are still in this order.</p>
+    <p>This clip shows Chilicola v1. The robot has changed since then, most of all the turret, but on v2 the intake wheels are still in this order.</p>
   </section>
 
   <section class="build" aria-label="The turret comes apart as you scroll">
@@ -144,6 +151,7 @@ ${LIVE ? `
     mount(root, kit) {
       const $ = (q) => root.querySelector(q);
       $(".all").classList.toggle("still", kit.still);
+      kit.film($(".film video"), $(".film .stop"), D + "film.mp4", D + "film-s.mp4");
 
       const intake = kit.frames($(".intake canvas"), urls(INTAKE).filter((_, i) => innerWidth > 760 || i % 2 === 0));   // half the pictures on a phone, to save its memory
 

@@ -26,7 +26,7 @@
 
 /* ---- the tape test ---- */
 .sub-code .floor { position: relative; height: clamp(330px, 32vw, 620px); margin: clamp(22px, 2.6vw, 48px) calc(var(--edge) * -1) 0; overflow: hidden; overflow: clip; contain: strict; background: #55585b; color: #fff; user-select: none; -webkit-user-select: none; }
-.sub-code .ground { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; background: url(../img/carpet.webp) 0 0; }
+.sub-code .ground { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; background: var(--rug, none) 0 0; }
 .sub-code .floor::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(14 15 16 / .12), transparent 30%, transparent 66%, rgb(14 15 16 / .46) 88%); }
 .sub-code .world { position: absolute; left: 0; top: 0; will-change: transform; }
 .sub-code .tapes { position: absolute; left: 0; top: 0; } .sub-code .tapes img { position: absolute; }
@@ -51,7 +51,7 @@
 .sub-code dl { font-variant-numeric: tabular-nums; } .sub-code dl div { display: grid; grid-template-columns: 1.25fr 1fr 1.1fr; align-items: baseline; padding: .2em 0; }
 .sub-code dd:nth-child(2) { font-size: 1.62rem; line-height: 1.12; font-weight: 600; font-stretch: 88%; letter-spacing: -.018em; }
 .sub-code .plan { position: relative; overflow: hidden; overflow: clip; contain: strict; background: #55585b; color: #fff; }
-.sub-code .plan > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: url(../img/carpet.webp); will-change: transform; }
+.sub-code .plan > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: var(--rug, none); will-change: transform; }
 .sub-code .plan .far { inset: 0; background-size: 420px auto; will-change: auto; }
 .sub-code .plan .near { z-index: 1; }
 .sub-code .plan canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
@@ -67,7 +67,7 @@
 
 /* ---- the shuffle ---- */
 .sub-code .shake { margin-top: clamp(90px, 11vw, 210px); row-gap: 0; }
-.sub-code .bench { grid-column: 1 / -1; position: relative; height: 210px; margin: clamp(26px, 3vw, 56px) calc(var(--edge) * -1) 0; background: #55585b url(../img/carpet.webp) 0 0 / 2419px auto; overflow: hidden; overflow: clip; contain: strict; }
+.sub-code .bench { grid-column: 1 / -1; position: relative; height: 210px; margin: clamp(26px, 3vw, 56px) calc(var(--edge) * -1) 0; background: #55585b var(--rug, none) 0 0 / 2419px auto; overflow: hidden; overflow: clip; contain: strict; }
 /* 96/25.4 css px to a mm; the pictures have 3.2 px to a mm: 1.1811 */
 .sub-code .ruler img { position: absolute; left: var(--from); top: 58px; width: 3779.5px; height: 141.7px; } .sub-code .ruler img + img { width: 132.3px; margin-left: -30.2px; }
 .sub-code .bench { --from: calc(var(--edge) + 30px); }
@@ -104,3 +104,4 @@
 @media (prefers-reduced-motion: reduce) { .sub-code .way { height: 420vh; } }
 .sub-code .credit { margin-top: clamp(60px, 6vw, 110px); }
 .sub-code .run video { scroll-margin-top: var(--bar); }
+.sub-code .swerve { margin-top: clamp(90px, 11vw, 210px); }

@@ -89,18 +89,31 @@ const aim = (i, k, out, below) => {
 
 const files = new Map();                                  // one download per model while a page is open
 const breathe = () => new Promise((ok) => (window.scheduler?.yield ? scheduler.yield().then(ok) : setTimeout(ok)));
-const unpack64 = async (s) => {                           // base64 -> bytes; in slices with a pause between them where the browser can't do it itself
-  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s).buffer;
-  const out = new Uint8Array(s.length / 4 * 3 - (s.endsWith("==") ? 2 : s.endsWith("=") ? 1 : 0)), STEP = 1 << 18;
-  for (let i = 0, o = 0; i < s.length; i += STEP) { const b = atob(s.slice(i, i + STEP)); for (let k = 0; k < b.length; k++) out[o++] = b.charCodeAt(k); await breathe(); }
-  return out.buffer;
+const takeOut = async (file) => {                         // the file -> the .glb zipped inside it (chunk "CADZ")
+  const v = new DataView(file.buffer);
+  for (let at = 12; at + 8 <= file.length;) {
+    const n = v.getUint32(at + 4, true);
+    if (v.getUint32(at) === 0x4341445a) return new Response(new Blob([file.subarray(at + 8, at + 8 + n)]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    at += 8 + n + (n & 1);
+  }
+  throw new Error("no model in the file");
 };
-const load = (url) => { if (!files.has(url)) { const p = fetch(url).then((r) => { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }).then((d) => unpack64(d.glb)); files.set(url, p); p.catch(() => files.delete(url)); } return files.get(url); };
+const fetchAll = async (url, tell) => {
+  const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
+  const size = +r.headers.get("content-length"), reader = r.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); n += value.length; if (size) tell(Math.min(1, n / size)); }
+  const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; } return all;
+};
+const load = (url, got = () => {}) => {
+  if (!files.has(url)) { const it = { ears: new Set(), q: 0 }; it.p = fetchAll(url, (q) => { it.q = q; it.ears.forEach((f) => f(q)); }).then(takeOut); files.set(url, it); it.p.catch(() => files.delete(url)); }
+  const it = files.get(url); it.ears.add(got); got(it.q); return it.p;
+};
 export const forget = () => files.clear();
 const decoder = async () => { try { if (T.MeshoptDecoder.supported) { await T.MeshoptDecoder.ready; return T.MeshoptDecoder; } } catch {} return T.MeshoptDecoderPlain; };   // the plain one needs no WebAssembly
 
 /* open(canvas, kit, o) -> viewer
-   o.url      the model: {"glb": base64}
+   o.url      the model, packed by work/cad/ship.py
+   o.got(q)   how much of it has arrived, 0 to 1
    o.fit      { at: [x, y, z], w, h }  what has to fit in the picture, in mm, Z up as in CAD; left out: the whole model
    o.home     { az, el } degrees, CAD axes (az -90 looks along +y)
    o.bake     true for models whose parts need layer lines and exact part frames
@@ -112,7 +125,7 @@ const decoder = async () => { try { if (T.MeshoptDecoder.supported) { await T.Me
 export async function open(canvas, kit, o) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: false });
   if (!gl) throw new Error("no WebGL 2");
-  let dead = false; const bytes = load(o.url);
+  let dead = false; const bytes = load(o.url, o.got);
   const renderer = new T.WebGLRenderer({ canvas, context: gl }); renderer.autoClear = false; renderer.toneMapping = T.NoToneMapping; renderer.outputColorSpace = T.LinearSRGBColorSpace; renderer.info.autoReset = false;
   const trash = []; const keep = (x) => (trash.push(x), x);
   const end = () => { if (dead) return; dead = true; trash.forEach((x) => x.dispose()); renderer.dispose(); renderer.forceContextLoss(); };

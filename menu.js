@@ -249,6 +249,6 @@ const Shell = (() => {
   api.hide = () => { closeToc(); name = ""; bar.classList.remove("open"); document.body.classList.remove("paged"); setTimeout(() => { if (!name) bar.hidden = true; }, 420); };
 
   // The menu's pictures are fetched and decoded when the browser is idle, so it opens at once.
-  addEventListener("load", () => setTimeout(() => (window.requestIdleCallback || setTimeout)(fetchPics), 1200));
+  addEventListener("tapein", () => (window.requestIdleCallback || setTimeout)(fetchPics));   // app.js says when the tape is in
   return api;
 })();

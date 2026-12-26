@@ -1,5 +1,5 @@
 // The one we didn't build: a concept robot of Team 10951 that only exists as a CAD file.
-// models/dumper.json, made by: python3 work/cad/frc.py work/cad/raw/dumper.glb --name dumper --split --mb 4.4 --draws 95 --high "Electronics and battery:160"
+// models/dumper.webp, made by: python3 work/cad/frc.py work/cad/raw/dumper.glb --name dumper --split --mb 4.4 --draws 95 --high "Electronics and battery:160"
 {
   // The six sub-assemblies under their names in the file. at: column and row when it is apart, on a wide and on a tall screen.
   // go: when it moves (0 to 1). Sizes and counts are read from the file.

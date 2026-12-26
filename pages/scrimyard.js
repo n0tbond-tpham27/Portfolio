@@ -22,7 +22,7 @@ const html = () => `
 <section class="reel two">
   <div><h3>The teaser</h3>
     <div class="say"><p>We made it for Instagram, with pictures from the game itself. It ends with &ldquo;Coming soon&rdquo;. It's out now.</p>
-      <p class="links small">${out(INSTA, "@scrimyard on Instagram")} ${out(TEAM, "Its page on our team's site")}</p></div></div>
+      <p class="links small">${out(INSTA, "@scrimyard on Instagram")} ${out(TEAM, "Its page on our team's site")} ${out("https://www.instagram.com/lambdarobotics_vn/", "@lambdarobotics_vn, the team")}</p></div></div>
   <div class="tall"><video muted loop playsinline preload="none" poster="${D}teaser.webp" width="720" height="1280" aria-label="The Scrimyard teaser: robots collect and shoot yellow balls, between title cards that say Real robots, Real physics, In your browser, Free, and Coming soon."></video><button type="button" class="stop">Pause</button>
     <p class="cap">23 seconds, no sound here.</p></div>
 </section>
@@ -71,13 +71,7 @@ const html = () => `
 </section>
 <p class="cap credit">Numbers are from ${out(GAME + "/tree/main/docs", "the game's docs")} and from running it.</p>`;
 
-// A film runs while it is on screen. Each one has its own button.
-const films = (root, kit) => { for (const [box, src] of [[".film", "loop.mp4"], [".tall", "teaser.mp4"]]) {
-  const v = root.querySelector(box + " video"), b = root.querySelector(box + " .stop"); let off = kit.still, seen = false;
-  const go = () => { put(b, off ? "Play" : "Pause"); if (seen && !off) { if (!v.src) v.src = D + src; v.play().catch(() => {}); } else v.pause(); };
-  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { root: kit.scroller, rootMargin: "20%" }); io.observe(v); kit.later(() => { io.disconnect(); v.pause(); v.removeAttribute("src"); v.load(); });
-  for (const x of [b, v]) kit.on(x, "click", () => { off = !off; go(); }); go();
-} };
+const films = (root, kit) => { for (const [box, src] of [[".film", "loop.mp4"], [".tall", "teaser.mp4"]]) kit.film(root.querySelector(box + " video"), root.querySelector(box + " .stop"), D + src); };
 const volley = (root, kit) => {
   const el = root.querySelector(".volley"), cv = el.querySelector("canvas"), seq = kit.frames(cv, Array.from({ length: 60 }, (_, i) => `${D}v${String(i).padStart(2, "0")}.webp`)), done = el.querySelector(".done"), now = el.querySelector(".now"), t = el.querySelector(".t"), plot = el.querySelector(".plot");
   const d = RPM.map((r, i) => `${i ? "L" : "M"}${(i / (RPM.length - 1) * 500).toFixed(1)} ${(12 + (2070 - r) / 130 * 146).toFixed(1)}`).join(""); el.querySelector(".line").setAttribute("d", d); done.setAttribute("d", d);

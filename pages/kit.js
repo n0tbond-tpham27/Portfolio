@@ -45,8 +45,8 @@ const frameBlob = async (url) => {
   return file ? unpack(file).get(+m[2]) : (await fetch(url)).blob();
 };
 
-// Live CAD models are models/<name>.json: {"glb": "<the .glb file in base64>"}, because the host won't hand out .glb. work/cad/ship.py writes them.
-const CAD_EXT = "json";
+// Live CAD models are models/<name>.webp: a one-pixel picture with the zipped .glb in a chunk of its own, because the host won't hand out .glb. work/cad/ship.py writes them.
+const CAD_EXT = "webp";
 
 const Kit = (scroller) => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -121,10 +121,14 @@ const Kit = (scroller) => {
   // Where there is no WebGL, or the file won't come, the still picture o.still takes the canvas's place and the promise gives null.
   const cad = (canvas, o) => new Promise((ok) => {
     let gone = false;
+    const say = document.createElement("p"); say.className = "cadload"; say.textContent = "Loading the CAD";
+    const got = (q) => { const t = q < 1 ? `Loading the CAD, ${Math.floor(q * 100)}%` : "Building it"; if (say.textContent !== t) say.textContent = t; };
     const io = new IntersectionObserver(async ([e]) => {
       if (!e.isIntersecting) return; io.disconnect();
-      try { const m = await import("./cad.js"); if (gone) return ok(null); undo.push(m.forget); const v = await m.open(canvas, kit, { ...o, url: `models/${o.model}.${CAD_EXT}` }); if (v) v.first.then(() => canvas.classList.add("ready")); ok(v); }
+      canvas.after(say); say.style.left = canvas.offsetLeft + canvas.offsetWidth / 2 + "px"; say.style.top = canvas.offsetTop + canvas.offsetHeight / 2 + "px";
+      try { const m = await import("./cad.js"); if (gone) return ok(null); undo.push(m.forget); const v = await m.open(canvas, kit, { ...o, got, url: `models/${o.model}.${CAD_EXT}` }); if (v) v.first.then(() => { canvas.classList.add("ready"); say.remove(); }); ok(v); }
       catch (err) {
+        say.remove();
         if (!gone && o.still) { const im = new Image(); im.src = o.still; im.alt = canvas.getAttribute("aria-label") || ""; im.className = "cadstill"; canvas.replaceWith(im); }
         if (!gone) console.warn("CAD viewer:", err.message); ok(null);
       }
@@ -132,6 +136,16 @@ const Kit = (scroller) => {
     io.observe(canvas); undo.push(() => { gone = true; io.disconnect(); });
   });
 
-  const kit = { still, on, loop, wake, scrub, frames, cad, scroller, later: (fn) => undo.push(fn), end() { cancelAnimationFrame(raf); live.clear(); undo.splice(0).forEach((f) => f()); } };
+  // A silent film that runs while it can be seen. Its button and a tap on it stop and start it. small is for screens that can't show more.
+  const film = (v, b, src, small = src) => {
+    let off = still, seen = false; const wide = Math.min(innerWidth, 1.78 * innerHeight) * Math.min(2, devicePixelRatio || 1) > 1100;
+    const go = () => { b.textContent = off ? "Play" : "Pause"; if (seen && !off) { if (!v.src) v.src = wide ? src : small; v.play().catch(() => {}); } else v.pause(); };
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { root: scroller, rootMargin: "15%" });
+    io.observe(v); undo.push(() => { io.disconnect(); v.pause(); v.removeAttribute("src"); v.load(); });
+    for (const x of [b, v]) on(x, "click", () => { off = !off; go(); });
+    go();
+  };
+
+  const kit = { still, on, loop, wake, scrub, frames, cad, film, scroller, later: (fn) => undo.push(fn), end() { cancelAnimationFrame(raf); live.clear(); undo.splice(0).forEach((f) => f()); } };
   return kit;
 };

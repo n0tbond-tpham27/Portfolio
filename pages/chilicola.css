@@ -77,3 +77,12 @@
   .sub-chilicola .whole img { height: 88vw; object-fit: cover; object-position: 50% 50%; }
   .sub-chilicola .drive { padding: 0; } .sub-chilicola .drive > div { padding: 28px var(--edge) 0; }
 }
+
+/* ---- the film ---- */
+.sub-chilicola .reel { background: #000; color: #fff; padding: 0 0 6vw; }
+.sub-chilicola .film { position: relative; } .sub-chilicola .film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: calc(100dvh - var(--bar)); object-fit: cover; cursor: pointer; }
+.sub-chilicola .film .stop { position: absolute; right: var(--edge); bottom: 46px; min-height: 44px; font-weight: 500; text-shadow: 0 0 10px #000, 0 0 2px #000; }
+.sub-chilicola .under { display: grid; grid-template-columns: 5fr 6fr; gap: 1em 5vw; padding: 3vw var(--edge) 0; } .sub-chilicola .under p + p { margin-top: .9em; } .sub-chilicola .under a { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 760px) { .sub-chilicola .under { grid-template-columns: 1fr; padding-top: 24px; } .sub-chilicola .film .stop { right: 14px; bottom: 2px; } }
+.sub-chilicola .which { position: absolute; z-index: 1; left: var(--edge); bottom: 50px; font-size: 1.62rem; line-height: 1.12; font-weight: 600; font-stretch: 88%; letter-spacing: -.018em; color: #fff; pointer-events: none; text-shadow: 0 0 3px rgb(0 0 0 / .7), 0 0 14px rgb(0 0 0 / .8); }
+@media (max-width: 760px) { .sub-chilicola .film .which { bottom: 12px; } .sub-chilicola .intake .which { bottom: 70px; } }

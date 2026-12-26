@@ -128,6 +128,16 @@ double kDistancePerRotationMeters =
     <p class="cap">Drag it. This is the upper part of the camera's picture, worked out from the numbers in the code: the lens (82&deg; x 56.2&deg;), the tag spacing and where the tags sat in our reference photo. Not camera footage. The real robot has to steer to get sideways.</p></div>
 </section>
 
+<section class="run swerve">
+  <div class="film"><video muted loop playsinline preload="none" tabindex="-1" poster="${D}swerve.webp" width="1280" height="720" aria-label="A low robot chassis with red and blue bumpers hits a green ball into some cones, pushes a black cart across the workshop, drives round a wooden hopper and comes back."></video><button type="button" class="stop">Pause</button></div>
+  <div class="two">
+    <div><h3>Then sideways</h3></div>
+    <div class="say"><p>Our swerve chassis, running my code on 18 November 2026. Every wheel steers, so it can drive one way while it faces another.</p>
+      <p>It knocks a ball into the cones, pushes a cart across the room, goes round the hopper and comes back.</p>
+      <p class="cap">18 seconds, no sound.</p></div>
+  </div>
+</section>
+
 <section class="shake two">
   <div><h3>It shuffles</h3></div>
   <div class="say"><p>While it feeds balls into the shooter, the robot rocks: 20 mm forward, back to 8, a move every 0.35 s. Never behind the line it started on, because the hopper is there. The code calls this shooting agitation.</p></div>
@@ -142,14 +152,14 @@ double kDistancePerRotationMeters =
 const push = (root, kit) => {
   const floor = root.querySelector(".floor"), world = floor.querySelector(".world"), ground = floor.querySelector(".ground"), tapes = floor.querySelector(".tapes"), real = floor.querySelector(".real"), ghost = floor.querySelector(".ghost"), hold = floor.querySelector(".hold"),
     l1 = floor.querySelector(".l1"), l2 = floor.querySelector(".l2"), b1 = l1.firstChild, b2 = l2.firstChild, days = [...root.querySelectorAll(".days button")], pick = [...root.querySelectorAll(".push .which button")], num = root.querySelector('[data-x="k"]'), sum = root.querySelector(".sum");
-  for (const b of FLOOR.blade) { const i = new Image(b.w, b.h); i.src = b.src; i.alt = ""; i.draggable = false; tapes.append(i); }
+  for (const b of FLOOR.blade.filter((b) => b.x < 5000)) { const i = new Image(b.w, b.h); i.src = b.src; i.alt = ""; i.draggable = false; tapes.append(i); }
   let n = 0, k = TESTS[0].was, d = 0, W = 0, px = .286, line = 0, pan = 0, job = null, drag = null, w1 = 0, w2 = 0, fixed = false;
   const code = () => d * TESTS[n].perM * TURN * k;
   function size() {
     W = floor.clientWidth; const H = floor.clientHeight, narrow = W <= 760, edge = narrow ? 18 : W * .028;
     px = narrow ? .15 : (W - 2 * edge) / 4760; line = H - (narrow ? 58 : 66);
     const i = px / 3.2, q = px / 1.035;
-    [...tapes.children].forEach((im, j) => { const b = FLOOR.blade[j]; im.style.cssText = `left:${b.x * px - b.left * i}px;top:${-b.axis * i}px;width:${b.w * i}px;height:${b.h * i}px`; });
+    [...tapes.children].forEach((im, j) => { const b = FLOOR.blade.filter((b) => b.x < 5000)[j]; im.style.cssText = `left:${b.x * px - b.left * i}px;top:${-b.axis * i}px;width:${b.w * i}px;height:${b.h * i}px`; });
     for (const im of [real, ghost]) im.style.cssText = `width:${1500 * q}px;height:${1295 * q}px;left:${-1355 * q}px;top:${-28 * px - 1045 * q}px`;
     hold.style.cssText = `width:${1180 * px}px;height:${Math.max(44, 1010 * px)}px;top:${line - (28 + 1010) * px}px;left:${-1180 * px}px`;
     ground.style.backgroundSize = `${2048 * px * (narrow ? 1.6 : 1.2) / 3.2 * 1.6}px auto`;
@@ -281,5 +291,5 @@ const film = (root, kit) => {
   tell(); go();
 }
 
-SUB.code = { html, mount(root, kit) { for (const f of [film, push, way, view, shake]) f(root, kit); } };
+SUB.code = { html, mount(root, kit) { kit.film(root.querySelector(".swerve video"), root.querySelector(".swerve .stop"), D + "swerve.mp4"); for (const f of [film, push, way, view, shake]) f(root, kit); } };
 }
