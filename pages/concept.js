@@ -24,7 +24,7 @@
   const UNDER = [
     [0, "First the hopper, the shooter, the intake and the bumpers come off."],
     [.3, "This is left: a frame of 724 x 660 mm, with the battery and most of the electronics on it."],
-    [.52, "The belly pan is three sheets, 1.6 mm thick. Their edges lock into each other like a jigsaw."],
+    [.52, "The belly pan is three clear sheets, 1.6 mm thick, so the electronics show through. Their edges lock into each other like a jigsaw."],
     [.7, "Each corner is an SDS MK4i swerve module with two Falcon 500 motors. One drives the wheel, the other steers it."],
     [.86, "The red plate carries the battery. The plates on top of the frame are pocketed too: 216 holes in three of them."]
   ];
@@ -54,7 +54,7 @@
 <section class="below" aria-label="The drivetrain and the belly pan. Scrolling takes the top off and goes underneath.">
   <div class="hold">
     <h3>From underneath</h3>
-    <canvas tabindex="0" role="img" aria-label="Live CAD model of the drivetrain seen from below: a black tube frame, a belly pan of three grey sheets, a red battery plate and a swerve module with two motors in each corner. Drag or use the arrow keys to look around it."></canvas>
+    <canvas tabindex="0" role="img" aria-label="Live CAD model of the drivetrain seen from below: a black tube frame, a clear belly pan of three sheets, a red battery plate and a swerve module with two motors in each corner. Drag or use the arrow keys to look around it."></canvas>
     <p class="say" aria-hidden="true"></p>
     <p class="keys"><button type="button" class="flip">From below</button></p>
   </div>
