@@ -638,7 +638,7 @@ const plain = {
   contact: ["Contact", () => `<div class="plain"><h2>Contact</h2><div class="prose"><p>${instagram}</p><p>${photoInstagram}</p><p>Ho Chi Minh City</p></div></div>`]
 };
 
-const ALIAS = { links: "arm", pollen: "chilicola" };
+const ALIAS = { links: "arm", pollen: "chilicola", fuel: "frc" };
 let hideStage = 0;
 function readRoute() {
   let name = location.hash.slice(1);

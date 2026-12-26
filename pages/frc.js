@@ -21,7 +21,7 @@ SUB.frc = {
     <p>I was mechanical lead in grade 11 and I'm captain in grade 12.</p>
   </div>
   <div class="prose">
-    <p>The robot started as the AM14U6 kitbot: a tank drive with four CIM motors. We modified it. It picks foam balls off the floor, keeps them in a clear hopper and throws them into a goal.</p>
+    <p>The robot started as the AM14U6 kitbot: a tank drive with four CIM motors. We modified it. It picks foam balls, which the game calls Fuel, off the floor, keeps them in a clear hopper and throws them into a goal.</p>
     <p>My part was the shooter gear ratios, the water-jet-cut aluminium plates and the path from CAD to finished part.</p>
   </div>
 </section>
