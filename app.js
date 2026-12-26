@@ -366,7 +366,7 @@ function draw(speed, hit, still) {
 const screens = things.map((t) => [t, t.link.querySelector("video")]).filter(([, v]) => v);
 function runScreens() {
   for (const [t, v] of screens) {
-    const run = t.shown && !document.hidden && !reduced.matches && stage.style.visibility !== "hidden";
+    const run = ready && t.shown && !document.hidden && !reduced.matches && stage.style.visibility !== "hidden";
     if (v._run === run) continue;
     v._run = run;
     if (run) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
@@ -873,7 +873,9 @@ async function start() {
 async function theRest() {
   const left = new Set([...things, ...pieces].filter((o) => !o.ready)), view = W / S;
   const away = (o) => { const a = o.x, b = o.x + (o.link ? o.w : 1000); return Math.max(a - P - view * .3, P - view - b, 0) + (a < P - view ? 400 : 0); };
-  const one = async () => { while (left.size) { const o = [...left].reduce((m, n) => (away(n) < away(m) ? n : m)); left.delete(o); await fetchIn(o.link || o.el); o.ready = true; wake(); } };
+  // While a page is open it goes first: only what lies near its own place on the tape is fetched meanwhile, for up to 8 seconds.
+  const pause = () => new Promise((ok) => setTimeout(ok, 250)), until = performance.now() + 8000;
+  const one = async () => { while (left.size) { while (PAGES[route] && performance.now() < until && Math.min(...[...left].map(away)) > 0) await pause(); if (!left.size) return; const o = [...left].reduce((m, n) => (away(n) < away(m) ? n : m)); left.delete(o); await fetchIn(o.link || o.el); o.ready = true; wake(); } };
   await Promise.all([one(), one(), one(), one()]);
   for (const name of Object.keys(PAGES)) await need(name);
   dispatchEvent(new Event("tapein"));
